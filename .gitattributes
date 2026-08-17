@@ -1,0 +1,45 @@
+# 줄바꿈 자동 정규화 (저장소는 LF, 작업 폴더는 OS 기본)
+* text=auto
+
+# ─────────────────────────────────────────────
+#  데이터 테이블 — 텍스트로 취급, 변경 내역을 눈으로 볼 수 있게
+#  ※ CSV 5종은 전부 UTF-8 BOM. 편집 시 BOM 유지할 것
+# ─────────────────────────────────────────────
+*.csv  text
+*.md   text
+*.json text
+
+# ─────────────────────────────────────────────
+#  Unity YAML — 텍스트지만 LF 고정
+#  (Unity의 자체 병합 도구가 처리, 임의 편집 금지)
+# ─────────────────────────────────────────────
+*.unity      text eol=lf
+*.prefab     text eol=lf
+*.asset      text eol=lf
+*.meta       text eol=lf
+*.mat        text eol=lf
+*.anim       text eol=lf
+*.controller text eol=lf
+*.physicMaterial2D text eol=lf
+
+# ─────────────────────────────────────────────
+#  이진 파일 — diff 시도하지 않음
+# ─────────────────────────────────────────────
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.psd  binary
+*.tga  binary
+*.ttf  binary
+*.otf  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.fbx  binary
+*.pdf  binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
+*.aab  binary
+*.apk  binary
