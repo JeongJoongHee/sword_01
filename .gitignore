@@ -75,3 +75,6 @@ $RECYCLE.BIN/
 *.jks
 keystore.properties
 secrets.json
+
+# 문서 수정 전 백업 (확인 후 삭제)
+*.bak
