@@ -17,17 +17,22 @@
 3. **결정을 다섯 곳에 전부 반영하고 PDF까지 재출력 완료.** 체크리스트 37/37
 4. **Unity 프로젝트 생성 완료** — `Sword/`, Universal 2D, Unity 6000.0.81f1.
    `Library/` `Logs/` `UserSettings/`가 제외되는 것까지 확인하고 커밋
+5. Player Settings **세로 고정** 완료 (`defaultScreenOrientation: 0`)
 
-**문서 작업은 끝났다. 다음은 전부 구현이다.**
+**문서 작업은 끝났다. 남은 건 전부 구현이다.**
 
 **다음에 할 일 — 순서대로**
 
-1. **프로젝트 기본 설정** — 아직 템플릿 기본값이다
-   - 플랫폼을 **Android로 전환** (Build Profiles)
-   - **세로 고정** — 현재 `defaultScreenOrientation: 4`(자동 회전)
-   - 기준 해상도 1080×1920, Canvas Scaler Match 0.5
-2. **CSV 5종을 `Sword/Assets/`로 들여오고 로더부터** — Phase 1의 1번
-3. 강화 루프 → 주문서 획득 → 메인 UI 순서로 Phase 1 마무리
+1. **Android 플랫폼 전환** — *사용자가 에디터에서 직접.*
+   `File → Build Profiles → Android → Switch Platform`.
+   첫 전환은 텍스처 재임포트 때문에 몇 분 걸린다
+2. **CSV 5종을 `Sword/Assets/Tables/`로 들여오고 로더부터** — Phase 1의 1번.
+   BOM 제거 · 전 필드 Trim · Enchant는 스탯별 배열로 펼치기(구간 검색 제거)
+3. 강화 루프 → 주문서 획득(터치/방치) → 메인 UI 순서로 Phase 1 마무리
+4. Canvas 만들 때 1080×1920 · Scaler Match 0.5 · SafeArea 적용
+
+**작업 전 확인** — `Sword/ProjectSettings/*.asset`을 직접 고칠 때는
+**에디터가 닫혀 있어야 한다.** 열려 있으면 종료 시 덮어쓴다
 
 ### 밸런스는 나중, 구조는 지금
 
