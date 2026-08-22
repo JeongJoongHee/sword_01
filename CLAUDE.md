@@ -8,28 +8,24 @@
 
 ## 이어서 시작하기
 
-> **마지막 작업 2026-08-21 · 이 프로젝트는 며칠씩 끊어서 진행한다. 세션을 새로 열면 여기부터 읽을 것.**
+> **마지막 작업 2026-08-23 · 이 프로젝트는 며칠씩 끊어서 진행한다. 세션을 새로 열면 여기부터 읽을 것.**
 
 **지금까지 한 일**
 
 1. 기획 문서 3종 + CSV 5종 전면 대조 검토, 수정 목록 32건 작성
 2. **32건 결정 완료** — `docs/decisions.md`. 원본은 `부족한 부분 수정.docx`
 3. **결정을 다섯 곳에 전부 반영하고 PDF까지 재출력 완료.** 체크리스트 37/37
-4. **Unity 프로젝트 생성 완료** — `Sword/`, Universal 2D, Unity 6000.0.81f1.
-   `Library/` `Logs/` `UserSettings/`가 제외되는 것까지 확인하고 커밋
-5. Player Settings **세로 고정** 완료 (`defaultScreenOrientation: 0`)
-
-**문서 작업은 끝났다. 남은 건 전부 구현이다.**
+4. **Unity 프로젝트 생성 완료** — `Sword/`, Universal 2D, Unity 6000.0.81f1
+5. Player Settings **세로 고정** (`defaultScreenOrientation: 0`)
+6. **Android 플랫폼 전환 완료**
+7. **테이블 로더 완료** — `Sword/Assets/Scripts/Data/`. 아래 「테이블 로더」 참고
 
 **다음에 할 일 — 순서대로**
 
-1. **Android 플랫폼 전환** — *사용자가 에디터에서 직접.*
-   `File → Build Profiles → Android → Switch Platform`.
-   첫 전환은 텍스처 재임포트 때문에 몇 분 걸린다
-2. **CSV 5종을 `Sword/Assets/Tables/`로 들여오고 로더부터** — Phase 1의 1번.
-   BOM 제거 · 전 필드 Trim · Enchant는 스탯별 배열로 펼치기(구간 검색 제거)
-3. 강화 루프 → 주문서 획득(터치/방치) → 메인 UI 순서로 Phase 1 마무리
-4. Canvas 만들 때 1080×1920 · Scaler Match 0.5 · SafeArea 적용
+1. **강화 루프** — 스탯 선택 → `Enchant.Step(stat, lv)` 판정 → 성공/유지/하락, 주문서 차감
+2. **주문서 획득** — 배경 터치(`Touch_Scroll`) · 방치(`Off_Scroll` / `Off_Delay`)
+3. **메인 UI** — Canvas 1080×1920 · Scaler Match 0.5 · SafeArea 전 화면
+4. 그다음 전투(도전) 루프
 
 **작업 전 확인** — `Sword/ProjectSettings/*.asset`을 직접 고칠 때는
 **에디터가 닫혀 있어야 한다.** 열려 있으면 종료 시 덮어쓴다
@@ -97,6 +93,29 @@
 | Sword_Image | 10 | 강화 수치(4스탯 합) 구간별 검 이미지 |
 
 ---
+
+## 테이블 로더
+
+`Sword/Assets/Scripts/Data/` — CSV 5종을 읽어 메모리에 올리는 층. **이미 검증까지 끝났다.**
+
+| 파일 | 역할 |
+|---|---|
+| `Csv.cs` | 최소 CSV 파서. BOM 제거 · CRLF/LF · 전 필드 Trim · 따옴표 필드 |
+| `StatType.cs` | 4스탯 enum + CSV 문자열 ↔ enum 변환 |
+| `BaseTable.cs` `EnchantTable.cs` `MonsterTable.cs` `StageTable.cs` `SwordImageTable.cs` | 테이블별 자료구조 |
+| `GameTables.cs` | 5종을 들고 있는 정적 진입점. UnityEngine 비의존 |
+| `GameTables.Unity.cs` | `Resources.Load` 로 읽는 쪽. `GameTables.EnsureLoaded()` |
+| `Formula.cs` | 확정된 계산식(성장 누적합 · 몬스터 실 스탯 · 기본 피해 · 만분율 판정) |
+
+- **CSV 정본은 저장소 루트의 `@*.csv`.** `Sword/Assets/Resources/Tables/`의 것은 사본이다.
+  원본을 고치면 에디터 메뉴 **`검 키우기 / 테이블 다시 들여오기`** 로 갱신할 것
+- **`검 키우기 / 테이블 검증`** — 참조 무결성·보스 누락·Trim·성장 누적합을 한 번에 확인
+- Enchant는 로드 시점에 **스탯별 레벨 배열로 펼쳐지고 누적합이 미리 계산된다.**
+  `Formula.StatValue(stat, lv)`는 O(1). 구간 검색도 Σ 루프도 런타임에 없다
+- 값이 이상하면 조용히 0을 돌려주지 않고 **파일·줄번호·열 이름을 붙여 예외를 던진다**
+- 스테이지 번호 ↔ Index 매핑은 **아직 미결정이라 로더에서 정하지 않았다.**
+  `StageTable.Get(index)` 와 `StageTable.InOrder[i]` 둘 다 열어 뒀다
+- 치확 상한 80% · 공속 상한 5.0/s 는 **CSV에 열이 없다.** 전투 구현할 때 어디에 둘지 정할 것
 
 ## 확정된 계산식
 
@@ -173,7 +192,7 @@ score 하나만 올리고 **동점은 같은 순위**로 둔다. 아이디 중�
 
 ---
 
-## 실측 수치 (CSV에서 직접 계산, 2026-08-21 재검증)
+## 실측 수치 (2026-08-23 · 실제 로더가 실제 CSV에서 재현 확인)
 
 | 스탯 | 0강 | 1,000강 | 3,000강 |
 |---|---|---|---|
@@ -194,6 +213,9 @@ score 하나만 올리고 **동점은 같은 순위**로 둔다. 아이디 중�
 ## 미결정 — 작업 전 반드시 확인
 
 - 스테이지 번호 ↔ Index 매핑 (`bestStage=0`일 때 참조할 행)
+- 치확 상한 80% · 공속 상한 5.0/s 를 **어디에 둘 것인가.**
+  `docs/decisions.md`에는 확정돼 있지만 CSV에는 열이 없다.
+  Base에 열을 더할지 / 별도 Config 테이블을 만들지 / 코드 상수로 둘지 — 전투 구현 전에 정할 것
 - 계정 복구 수단 (기기 변경 시) — 기획명세 §9에 미정으로 남아 있음
 
 ---
