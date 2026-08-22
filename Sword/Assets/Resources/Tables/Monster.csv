@@ -1,0 +1,12 @@
+﻿Index,Monster_Type,Monster_Name,Monster_Image,Monster_Hp,Monster_Def
+5000,1,오크,Orc,100,1
+5001,1,코볼트,Kobold,100,1
+5002,1,고블린,Goblin,100,1
+5003,1,오크전사,Orc_02,100,1
+5004,1,고블린전사,Goblin_02,100,1
+5005,1,오크마법사,Orc_03,100,1
+5006,1,고블린마법사,Goblin_03,100,1
+5007,1,오크대족장,Orc_04,100,1
+5008,1,고블린대족장,Goblin_04,100,1
+5009,1,늑대인간,Werewolf,100,1
+5010,3,라이칸스로프,Lycan,100,1
