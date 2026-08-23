@@ -1,0 +1,810 @@
+<title>검 키우기 리소스 목록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root {
+  --ground:      #e9ebf0;
+  --surface:     #ffffff;
+  --surface-2:   #f2f4f8;
+  --ink:         #171a20;
+  --ink-2:       #454c59;
+  --muted:       #757d8c;
+  --edge:        #d2d7e1;
+  --edge-strong: #b6bdca;
+  --brass:       #8a6414;
+  --brass-soft:  #f0e3c6;
+  --done:        #2f6b52;
+  --done-soft:   #dcebe4;
+  --alert:       #8f3a2a;
+  --shadow:      0 1px 2px rgba(23,26,32,.06), 0 8px 24px -12px rgba(23,26,32,.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:      #0f1217;
+    --surface:     #171b22;
+    --surface-2:   #1e232b;
+    --ink:         #e7eaf0;
+    --ink-2:       #b3bac7;
+    --muted:       #7c8595;
+    --edge:        #2a303a;
+    --edge-strong: #3b4350;
+    --brass:       #d8a63f;
+    --brass-soft:  #332912;
+    --done:        #5aa383;
+    --done-soft:   #1d3b30;
+    --alert:       #d9755f;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground:      #0f1217;
+  --surface:     #171b22;
+  --surface-2:   #1e232b;
+  --ink:         #e7eaf0;
+  --ink-2:       #b3bac7;
+  --muted:       #7c8595;
+  --edge:        #2a303a;
+  --edge-strong: #3b4350;
+  --brass:       #d8a63f;
+  --brass-soft:  #332912;
+  --done:        #5aa383;
+  --done-soft:   #1d3b30;
+  --alert:       #d9755f;
+  --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "IBM Plex Sans KR", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+/* ---------- 머리말 ---------- */
+
+header.page {
+  padding: 64px 0 36px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 14px;
+}
+
+h1 {
+  font-family: "Noto Serif KR", serif;
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+/* ---------- 진행 막대 ---------- */
+
+.progress {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 0;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--edge);
+}
+
+.progress .count {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.progress .count b { color: var(--brass); font-weight: 500; }
+
+.bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--brass);
+  transition: width .35s cubic-bezier(.4,0,.2,1);
+}
+
+button.reset {
+  font: 500 12px/1 "IBM Plex Mono", monospace;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+button.reset:hover { color: var(--ink); border-color: var(--edge-strong); }
+button.reset:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* ---------- 지금 만들 것 ---------- */
+
+.now {
+  margin: 32px 0 8px;
+  padding: 26px 28px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--brass);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+}
+
+.now h2 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.now p { margin: 0 0 16px; color: var(--ink-2); max-width: 64ch; }
+
+.now ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px 26px;
+}
+
+.now li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--edge);
+  font-size: 14px;
+}
+
+.now li em {
+  font-style: normal;
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- 절 ---------- */
+
+section { margin-top: 52px; }
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 4px;
+}
+
+.sec-head h2 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -.01em;
+}
+
+.sec-head .qty {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sec-head .spec {
+  margin-left: auto;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 14px 0 18px;
+  color: var(--ink-2);
+  font-size: 14px;
+  max-width: 68ch;
+}
+
+.note code, p code, li code, td code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: .9em;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+/* ---------- 단계 표시 ---------- */
+
+.phase {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.phase.p1 { color: var(--brass); background: var(--brass-soft); border-color: color-mix(in srgb, var(--brass) 35%, transparent); }
+.phase.p2 { color: var(--ink-2); background: var(--surface-2); border-color: var(--edge); }
+.phase.p3 { color: var(--muted); background: transparent; border-color: var(--edge); }
+
+/* ---------- 목록 ---------- */
+
+.rows {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 22px minmax(150px, 1.3fr) 132px 82px minmax(160px, 1.6fr);
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
+}
+.row:first-child { border-top: none; }
+.row:hover { background: var(--surface-2); }
+
+.row .name { font-weight: 500; }
+.row .name small {
+  display: block;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.row .size,
+.row .fmt {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.row .why { color: var(--muted); font-size: 13px; }
+
+.row input[type="checkbox"] {
+  width: 16px; height: 16px;
+  margin: 0;
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+
+.row:has(input:checked) .name,
+.row:has(input:checked) .size,
+.row:has(input:checked) .fmt,
+.row:has(input:checked) .why { color: var(--muted); }
+.row:has(input:checked) .name { text-decoration: line-through; text-decoration-color: var(--edge-strong); }
+
+/* ---------- 칩 격자 ---------- */
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 14px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+  background: var(--surface);
+}
+.chip:hover { border-color: var(--edge-strong); }
+.chip input { width: 13px; height: 13px; margin: 0; accent-color: var(--brass); cursor: pointer; }
+.chip:has(input:checked) {
+  background: var(--done-soft);
+  border-color: color-mix(in srgb, var(--done) 40%, transparent);
+  color: var(--done);
+}
+.chip span.ko { font-family: "IBM Plex Sans KR", sans-serif; font-size: 12px; color: var(--muted); }
+.chip:has(input:checked) span.ko { color: var(--done); }
+
+/* ---------- 표 ---------- */
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: 3px; background: var(--surface); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 16px; border-top: 1px solid var(--edge); vertical-align: top; }
+thead th {
+  border-top: none;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+td.mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
+
+/* ---------- 경고 ---------- */
+
+.warn {
+  margin: 18px 0;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--alert);
+  border-radius: 3px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.warn b { color: var(--alert); font-weight: 600; }
+
+footer.page {
+  margin-top: 64px;
+  padding-top: 22px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .row { grid-template-columns: 22px 1fr; gap: 6px 14px; }
+  .row .size, .row .fmt, .row .why { grid-column: 2; }
+  .sec-head .spec { margin-left: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+
+<header class="page">
+  <p class="eyebrow">Sword_01 · 제작 목록</p>
+  <h1>검 키우기 리소스 목록</h1>
+  <p class="lede">
+    전부 미확보 상태다. 이 목록은 <b>임시 리소스로 개발하고 나중에 교체하는</b> 방침을 전제로 한다.
+    수량과 파일명은 CSV에서 그대로 뽑았고, 크기는 기준 해상도 1080×1920 · Canvas Scaler Match 0.5에서
+    실제 캔버스가 어디까지 늘어나는지 계산해서 정했다.
+  </p>
+</header>
+
+<div class="progress">
+  <span class="count"><b id="done">0</b> / <span id="total">0</span> 완료</span>
+  <div class="bar"><span id="fill"></span></div>
+  <button class="reset" id="reset" type="button">전체 해제</button>
+</div>
+
+<div class="now">
+  <h2>지금 만들 것 — 20개</h2>
+  <p>
+    다음 작업은 강화 루프 · 주문서 획득 · 메인 UI다. 여기에 필요한 건 이게 전부고,
+    나머지 87개는 전투를 붙일 때부터 필요하다. 전부 단색 도형으로 시작해도 된다.
+  </p>
+  <ul>
+    <li>배경 <code>Bg_1</code> 1장 <em>1280×2160</em></li>
+    <li>검 <code>Sword_01…10</code> <em>512×1024</em></li>
+    <li>주문서 아이콘 <em>128×128</em></li>
+    <li>스탯 아이콘 4종 <em>96×96</em></li>
+    <li>버튼 9-slice 2종 <em>96×96</em></li>
+    <li>패널 9-slice 1종 <em>96×96</em></li>
+    <li>한글 폰트 1종 <em>TMP SDF</em></li>
+  </ul>
+</div>
+
+<!-- ══════════ 공통 규격 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>공통 규격</h2>
+    <span class="spec">1080 × 1920 · Match 0.5</span>
+  </div>
+
+  <p class="note">
+    Canvas Scaler를 <code>Scale With Screen Size</code> · Match 0.5로 두면 실제 캔버스 크기가
+    기기 비율에 따라 달라진다. 배율은 <code>(W/1080)<sup>0.5</sup> × (H/1920)<sup>0.5</sup></code>이고,
+    이걸 실제 기기에 대입하면 이렇게 된다.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>기기</th><th>화면</th><th>배율</th><th>캔버스(기준 단위)</th><th>뜻</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>기준</td><td class="mono">1080 × 1920</td><td class="mono">1.000</td><td class="mono">1080 × 1920</td><td>—</td></tr>
+        <tr><td>요즘 폰 20:9</td><td class="mono">1080 × 2400</td><td class="mono">1.118</td><td class="mono">966 × 2147</td><td>세로가 <b>227 더 길다</b></td></tr>
+        <tr><td>태블릿 3:4</td><td class="mono">1536 × 2048</td><td class="mono">1.232</td><td class="mono">1247 × 1663</td><td>가로가 <b>167 더 넓다</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    양 극단을 다 덮으려면 배경 원본이 <b>가로 1247 · 세로 2147</b> 이상이어야 한다.
+    그래서 배경만 <code>1280×2160</code>으로 잡고, 화면에 꼭 보여야 하는 그림은
+    <b>중앙 1080×1920 안에</b> 넣는다. 배경 외 요소는 SafeArea 안쪽에 배치하므로 이 여유가 필요 없다.
+  </p>
+
+  <div class="warn">
+    <b>파일명은 CSV 값을 글자 그대로 쓴다.</b> 테이블마다 규칙이 다르다 —
+    배경은 <code>Bg_1</code>처럼 <b>0을 채우지 않고</b>, 검은 <code>Sword_01</code>처럼 <b>채운다</b>.
+    몬스터는 <code>Orc</code> / <code>Orc_02</code>가 섞여 있다.
+    로더는 CSV 문자열로 그대로 찾으므로 여기서 어긋나면 런타임에 이미지가 안 뜬다.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Unity 임포트</th><th>배경</th><th>몬스터 · 검</th><th>UI</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Texture Type</td><td colspan="3" class="mono">Sprite (2D and UI)</td></tr>
+        <tr><td>Max Size</td><td class="mono">4096</td><td class="mono">1024</td><td class="mono">256</td></tr>
+        <tr><td>Compression</td><td class="mono">ASTC 6×6</td><td class="mono">ASTC 6×6</td><td class="mono">ASTC 4×4</td></tr>
+        <tr><td>Alpha</td><td>불필요</td><td>필요</td><td>필요</td></tr>
+        <tr><td>Mesh Type</td><td class="mono">Full Rect</td><td class="mono">Tight</td><td class="mono">Full Rect</td></tr>
+        <tr><td>Sprite Atlas</td><td>넣지 않음</td><td>몬스터끼리 · 검끼리</td><td>UI 전체 1장</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ 배경 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>배경</h2>
+    <span class="qty">50장</span>
+    <span class="spec">1280 × 2160 · PNG</span>
+  </div>
+  <p class="note">
+    <code>Stage.csv</code>의 <code>Bg_img</code> 고유값이 정확히 50개다.
+    <b>배경 1장이 스테이지 10개를 담당</b>한다 (500 ÷ 50). 지금 필요한 건 <code>Bg_1</code> 한 장뿐이다.
+    50장을 한꺼번에 메모리에 올리면 안 되므로 스테이지가 바뀔 때 이전 것을 내리는 구조로 붙일 것.
+  </p>
+  <div class="chips" id="bg-chips"></div>
+</section>
+
+<!-- ══════════ 몬스터 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>몬스터</h2>
+    <span class="qty">11종</span>
+    <span class="spec">일반 512² · 보스 768²</span>
+  </div>
+  <p class="note">
+    한 번에 <b>1마리씩</b> 노출되므로 동시에 필요한 건 항상 1장이다.
+    아래 이름은 <code>Monster.csv</code>의 <code>Monster_Image</code> 값 그대로다.
+    표시 크기는 화면 폭의 40~45%(약 470px)를 기준으로 잡았다.
+  </p>
+  <div class="rows" id="monster-rows"></div>
+</section>
+
+<!-- ══════════ 검 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>검</h2>
+    <span class="qty">10종</span>
+    <span class="spec">512 × 1024 · PNG</span>
+  </div>
+  <p class="note">
+    <code>Sword_Image.csv</code>의 강화 수치 1,000 단위 구간마다 1장.
+    전투에서 <b>x자로 휘두르는 연출</b>이 들어가는데, Unity는 회전해도 스프라이트가 잘리지 않으므로
+    정사각으로 만들 필요는 없다. 대신 <b>피벗을 손잡이 끝에 두면</b> 휘두르기 회전이 자연스럽다 —
+    임포트할 때 Pivot을 Custom으로 지정할 것.
+  </p>
+  <div class="rows" id="sword-rows"></div>
+</section>
+
+<!-- ══════════ UI ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>UI</h2>
+    <span class="qty">21종</span>
+    <span class="spec">9-slice 우선</span>
+  </div>
+  <p class="note">
+    버튼과 패널은 <b>9-slice</b>로 만들면 96×96 한 장으로 모든 크기를 덮는다.
+    아이콘만 실제 표시 크기의 2배로 뽑아두면 된다.
+    화면 구성은 기획서 3~6쪽과 기획명세 §3.1 화면 목록에서 뽑았다.
+  </p>
+  <div class="rows" id="ui-rows"></div>
+</section>
+
+<!-- ══════════ 이펙트 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>이펙트</h2>
+    <span class="qty">6종</span>
+    <span class="spec">스프라이트 시트</span>
+  </div>
+  <div class="warn">
+    <b>연속 강화가 이펙트를 밟는다.</b> 강화 버튼을 길게 누르면 0.1초 간격으로 강화가 반복되고,
+    공격은 최대 초당 5회까지 들어간다. 연출을 타격 횟수마다 재생하면 프레임이 죽는다 —
+    <b>이펙트는 프레임당 1회만</b> 재생하고 실제 판정 횟수와 분리할 것.
+    연속 강화 중에는 숫자 롤링만 남긴다(기획명세 §2.2).
+  </div>
+  <div class="rows" id="fx-rows"></div>
+</section>
+
+<!-- ══════════ 사운드 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>사운드</h2>
+    <span class="qty">5종</span>
+    <span class="spec">OGG · 44.1kHz 모노</span>
+  </div>
+  <p class="note">
+    기획명세 §7이 정한 최소 5종. 전부 짧은 효과음이라 임포트 설정은
+    <code>Decompress on Load</code> + <code>Load in Background 끔</code>이 맞다.
+    강화 성공음은 <b>초당 10회까지 겹쳐 울릴 수 있으므로</b> 재생 간격 제한을 걸 것.
+  </p>
+  <div class="rows" id="sfx-rows"></div>
+</section>
+
+<!-- ══════════ 폰트 · 스토어 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>폰트와 스토어</h2>
+    <span class="qty">4종</span>
+  </div>
+  <div class="warn">
+    <b>한글 폰트는 Static으로 구우면 안 된다.</b> 완성형 한글이 11,172자라 아틀라스가 감당하지 못한다.
+    TextMeshPro Font Asset을 <b>Dynamic SDF</b>로 만들고 아틀라스 1024×1024 · Multi Atlas Textures를 켤 것.
+    숫자는 축약 표기(<code>1.23aa</code>)가 계속 롤링하므로 <b>고정폭 숫자</b>가 있는 폰트를 고르는 편이 낫다.
+  </div>
+  <div class="rows" id="font-rows"></div>
+</section>
+
+<footer class="page">
+  <p>
+    수량·파일명 출처 — <code>@Stage.csv</code> (배경 50) · <code>@Monster.csv</code> (몬스터 11) ·
+    <code>@Sword_Image.csv</code> (검 10) · 기획명세 §3.1 §7 · 기획서 3~6쪽.<br>
+    체크 상태는 이 브라우저에만 저장된다. 2026-08-23 작성.
+  </p>
+</footer>
+
+</div>
+
+<script>
+const BG_COUNT = 50;
+
+const MONSTERS = [
+  ["Orc",        "오크",         5000, "일반"],
+  ["Kobold",     "코볼트",       5001, "일반"],
+  ["Goblin",     "고블린",       5002, "일반"],
+  ["Orc_02",     "오크전사",     5003, "일반"],
+  ["Goblin_02",  "고블린전사",   5004, "일반"],
+  ["Orc_03",     "오크마법사",   5005, "일반"],
+  ["Goblin_03",  "고블린마법사", 5006, "일반"],
+  ["Orc_04",     "오크대족장",   5007, "일반"],
+  ["Goblin_04",  "고블린대족장", 5008, "일반"],
+  ["Werewolf",   "늑대인간",     5009, "일반"],
+  ["Lycan",      "라이칸스로프", 5010, "보스"],
+];
+
+const SWORDS = [
+  ["Sword_01", "0 – 999"],
+  ["Sword_02", "1,000 – 1,999"],
+  ["Sword_03", "2,000 – 2,999"],
+  ["Sword_04", "3,000 – 3,999"],
+  ["Sword_05", "4,000 – 4,999"],
+  ["Sword_06", "5,000 – 5,999"],
+  ["Sword_07", "6,000 – 6,999"],
+  ["Sword_08", "7,000 – 7,999"],
+  ["Sword_09", "8,000 – 8,999"],
+  ["Sword_10", "9,000 이상"],
+];
+
+// [id, 이름, 설명, 크기, 형식, 단계, 쓰이는 곳]
+const UI = [
+  ["ui-btn-base",   "버튼 · 기본",        "강화 · 랭킹 · 팝업 확인",     "96 × 96",   "9-slice", 1, "메인 · 팝업"],
+  ["ui-btn-strong", "버튼 · 강조",        "도전 버튼",                   "96 × 96",   "9-slice", 1, "메인 하단"],
+  ["ui-panel",      "패널",               "팝업 · 스탯 카드 바탕",       "96 × 96",   "9-slice", 1, "전 화면"],
+  ["ui-icon-scroll","주문서 아이콘",      "보유량 옆",                   "128 × 128", "PNG",     1, "메인 상단"],
+  ["ui-stat-atk",   "스탯 · 공격력",      "",                            "96 × 96",   "PNG",     1, "메인"],
+  ["ui-stat-crir",  "스탯 · 치명타 확률", "",                            "96 × 96",   "PNG",     1, "메인"],
+  ["ui-stat-crid",  "스탯 · 치명타 피해", "",                            "96 × 96",   "PNG",     1, "메인"],
+  ["ui-stat-spd",   "스탯 · 공격 속도",   "",                            "96 × 96",   "PNG",     1, "메인"],
+  ["ui-input",      "입력 필드",          "아이디 한글 1~5자",           "64 × 64",   "9-slice", 3, "아이디 생성 팝업"],
+  ["ui-toast",      "토스트 바탕",        "광고 로드 실패 안내",         "64 × 64",   "9-slice", 3, "전 화면"],
+  ["ui-hp-frame",   "HP 바 · 테두리",     "",                            "48 × 48",   "9-slice", 2, "전투"],
+  ["ui-hp-fill",    "HP 바 · 채움",       "",                            "32 × 32",   "9-slice", 2, "전투"],
+  ["ui-timer",      "타이머 아이콘",      "Stage.Limit 표시 옆",         "64 × 64",   "PNG",     2, "전투"],
+  ["ui-fail",       "실패 카운터",        "n/10 배지",                   "64 × 64",   "PNG",     2, "메인 · 전투"],
+  ["ui-ad-down",    "광고 · 하락률 감소", "만분율 −500",                 "96 × 96",   "PNG",     3, "메인 상단"],
+  ["ui-ad-x2",      "광고 · 주문서 2배",  "",                            "96 × 96",   "PNG",     3, "메인 상단"],
+  ["ui-buff-badge", "버프 잔여시간 배지", "3분 카운트다운",              "48 × 48",   "9-slice", 3, "메인 상단"],
+  ["ui-rank",       "랭킹 아이콘",        "",                            "96 × 96",   "PNG",     3, "메인 · 랭킹"],
+  ["ui-close",      "닫기(X)",            "",                            "64 × 64",   "PNG",     3, "팝업"],
+  ["ui-check",      "체크",               "랭킹 등록 확인",              "64 × 64",   "PNG",     3, "팝업"],
+  ["ui-logo",       "로고",               "인트로 화면",                 "512 × 512", "PNG",     3, "인트로"],
+];
+
+const FX = [
+  ["fx-enchant-ok",   "강화 성공",     "밝은 섬광 + 상승",      "256 × 256 × 10f", "시트", 3, "메인"],
+  ["fx-enchant-keep", "강화 실패 · 유지", "짧은 흔들림",        "256 × 256 × 8f",  "시트", 3, "메인"],
+  ["fx-enchant-down", "강화 실패 · 하락", "하강 + 붉은 톤",     "256 × 256 × 8f",  "시트", 3, "메인"],
+  ["fx-hit",          "타격",          "프레임당 1회만 재생",   "256 × 256 × 6f",  "시트", 3, "전투"],
+  ["fx-break",        "검 파괴",       "런 종료 연출",          "512 × 512 × 16f", "시트", 3, "메인"],
+  ["fx-scroll-get",   "주문서 획득",   "배경 터치 피드백",      "128 × 128 × 6f",  "시트", 3, "메인"],
+];
+
+const SFX = [
+  ["sfx-ok",    "강화 성공",      "재생 간격 제한 필요", "0.3 – 0.6초", "OGG", 3, "메인"],
+  ["sfx-fail",  "강화 실패",      "재생 간격 제한 필요", "0.3 – 0.6초", "OGG", 3, "메인"],
+  ["sfx-hit",   "타격",           "초당 최대 5회",       "0.2 – 0.4초", "OGG", 3, "전투"],
+  ["sfx-clear", "스테이지 클리어","",                    "1.0 – 1.5초", "OGG", 3, "전투"],
+  ["sfx-break", "검 파괴",        "",                    "1.0 – 2.0초", "OGG", 3, "메인"],
+];
+
+const FONT = [
+  ["font-kr",       "한글 폰트",        "Dynamic SDF · 아틀라스 1024², 라이선스 확인",  "TMP Asset", "TTF/OTF", 1, "전 화면"],
+  ["store-icon",    "앱 아이콘",        "Play Store 등록용",                            "512 × 512", "PNG",     3, "스토어"],
+  ["store-adaptive","적응형 아이콘",    "전경 이미지, 안전 영역은 중앙 66%",            "432 × 432", "PNG",     3, "안드로이드"],
+  ["store-feature", "피처 그래픽",      "Play Store 필수",                              "1024 × 500","PNG",     3, "스토어"],
+];
+
+const PHASE_LABEL = { 1: "1단계 강화", 2: "2단계 전투", 3: "3단계 마무리" };
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function rowHtml(id, name, sub, size, fmt, phase, why) {
+  return '<label class="row" for="' + id + '">'
+    + '<input type="checkbox" id="' + id + '" data-item>'
+    + '<span class="name">' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'
+    + '<span class="size">' + esc(size) + '</span>'
+    + '<span class="fmt">' + esc(fmt) + '</span>'
+    + '<span class="why"><span class="phase p' + phase + '">' + PHASE_LABEL[phase] + '</span> ' + esc(why) + '</span>'
+    + '</label>';
+}
+
+function chipHtml(id, label, ko) {
+  return '<label class="chip" for="' + id + '">'
+    + '<input type="checkbox" id="' + id + '" data-item>'
+    + '<span>' + esc(label) + '</span>'
+    + (ko ? '<span class="ko">' + esc(ko) + '</span>' : '')
+    + '</label>';
+}
+
+// 배경
+let html = "";
+for (let i = 1; i <= BG_COUNT; i++) {
+  html += chipHtml("bg-" + i, "Bg_" + i, "");
+}
+document.getElementById("bg-chips").innerHTML = html;
+
+// 몬스터
+html = "";
+for (const [img, ko, idx, kind] of MONSTERS) {
+  const boss = kind === "보스";
+  html += rowHtml(
+    "mon-" + img, img, ko + " · Index " + idx,
+    boss ? "768 × 768" : "512 × 512", "PNG", 2,
+    boss ? "각 스테이지 마지막" : "일반 슬롯"
+  );
+}
+document.getElementById("monster-rows").innerHTML = html;
+
+// 검
+html = "";
+for (const [name, range] of SWORDS) {
+  html += rowHtml("sw-" + name, name, "강화 수치 " + range, "512 × 1024", "PNG", 1, "메인 중앙");
+}
+document.getElementById("sword-rows").innerHTML = html;
+
+// 나머지
+const mount = (el, list) => {
+  document.getElementById(el).innerHTML =
+    list.map(r => rowHtml(r[0], r[1], r[2], r[3], r[4], r[5], r[6])).join("");
+};
+mount("ui-rows", UI);
+mount("fx-rows", FX);
+mount("sfx-rows", SFX);
+mount("font-rows", FONT);
+
+// ---------- 진행 상태 저장 ----------
+const KEY = "sword01-resources-v1";
+const boxes = Array.from(document.querySelectorAll("[data-item]"));
+const doneEl = document.getElementById("done");
+const totalEl = document.getElementById("total");
+const fillEl = document.getElementById("fill");
+
+totalEl.textContent = boxes.length;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const set = new Set(JSON.parse(raw));
+    for (const b of boxes) b.checked = set.has(b.id);
+  } catch (e) { /* 저장소를 못 읽어도 목록은 그대로 쓴다 */ }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(boxes.filter(b => b.checked).map(b => b.id)));
+  } catch (e) { /* 저장 실패는 조용히 넘긴다 */ }
+}
+
+function paint() {
+  const n = boxes.filter(b => b.checked).length;
+  doneEl.textContent = n;
+  fillEl.style.width = (boxes.length ? (n / boxes.length) * 100 : 0) + "%";
+}
+
+for (const b of boxes) {
+  b.addEventListener("change", () => { save(); paint(); });
+}
+
+document.getElementById("reset").addEventListener("click", () => {
+  for (const b of boxes) b.checked = false;
+  save();
+  paint();
+});
+
+load();
+paint();
+</script>

@@ -1,0 +1,766 @@
+<title>검 키우기 작업 분담</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root {
+  --ground:      #e9ebf0;
+  --surface:     #ffffff;
+  --surface-2:   #f2f4f8;
+  --ink:         #171a20;
+  --ink-2:       #454c59;
+  --muted:       #757d8c;
+  --edge:        #d2d7e1;
+  --edge-strong: #b6bdca;
+  --brass:       #8a6414;
+  --brass-soft:  #f0e3c6;
+  --steel:       #2c5578;
+  --steel-soft:  #dde7f1;
+  --done:        #2f6b52;
+  --alert:       #8f3a2a;
+  --alert-soft:  #f6e3de;
+  --shadow:      0 1px 2px rgba(23,26,32,.06), 0 8px 24px -12px rgba(23,26,32,.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:      #0f1217;
+    --surface:     #171b22;
+    --surface-2:   #1e232b;
+    --ink:         #e7eaf0;
+    --ink-2:       #b3bac7;
+    --muted:       #7c8595;
+    --edge:        #2a303a;
+    --edge-strong: #3b4350;
+    --brass:       #d8a63f;
+    --brass-soft:  #332912;
+    --steel:       #7fb2dd;
+    --steel-soft:  #16283a;
+    --done:        #5aa383;
+    --alert:       #d9755f;
+    --alert-soft:  #38201b;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground:      #0f1217;
+  --surface:     #171b22;
+  --surface-2:   #1e232b;
+  --ink:         #e7eaf0;
+  --ink-2:       #b3bac7;
+  --muted:       #7c8595;
+  --edge:        #2a303a;
+  --edge-strong: #3b4350;
+  --brass:       #d8a63f;
+  --brass-soft:  #332912;
+  --steel:       #7fb2dd;
+  --steel-soft:  #16283a;
+  --done:        #5aa383;
+  --alert:       #d9755f;
+  --alert-soft:  #38201b;
+  --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "IBM Plex Sans KR", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+header.page { padding: 64px 0 32px; border-bottom: 2px solid var(--ink); }
+
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--brass); margin: 0 0 14px;
+}
+
+h1 {
+  font-family: "Noto Serif KR", serif; font-weight: 700;
+  font-size: clamp(30px, 5vw, 42px); line-height: 1.25;
+  letter-spacing: -.02em; margin: 0 0 16px; text-wrap: balance;
+}
+
+.lede { margin: 0; max-width: 64ch; color: var(--ink-2); font-size: 16px; }
+
+section { margin-top: 56px; }
+
+.sec-head {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 20px;
+}
+.sec-head h2 {
+  font-family: "Noto Serif KR", serif; font-size: 24px; font-weight: 700;
+  margin: 0; letter-spacing: -.01em;
+}
+.sec-head .tag {
+  margin-left: auto; font-family: "IBM Plex Mono", monospace;
+  font-size: 13px; color: var(--muted);
+}
+
+p { max-width: 70ch; }
+p.note { color: var(--ink-2); font-size: 14.5px; }
+
+code {
+  font-family: "IBM Plex Mono", monospace; font-size: .89em;
+  background: var(--surface-2); border: 1px solid var(--edge);
+  border-radius: 3px; padding: 1px 5px;
+}
+
+pre {
+  font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.7;
+  background: var(--surface); border: 1px solid var(--edge); border-left: 3px solid var(--steel);
+  border-radius: 3px; padding: 14px 18px; overflow-x: auto; margin: 16px 0;
+}
+pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+/* ---------- 확인된 사실 ---------- */
+
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  gap: 1px; background: var(--edge);
+  border: 1px solid var(--edge); border-radius: 3px; overflow: hidden;
+}
+.fact { background: var(--surface); padding: 18px 20px; }
+.fact h3 {
+  margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted);
+  font-family: "IBM Plex Mono", monospace; letter-spacing: .02em;
+}
+.fact p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.fact b { color: var(--done); font-weight: 600; }
+
+/* ---------- 규칙 ---------- */
+
+.rules { display: grid; gap: 14px; }
+.rule {
+  display: grid; grid-template-columns: 34px 1fr; gap: 16px;
+  background: var(--surface); border: 1px solid var(--edge);
+  border-radius: 3px; padding: 18px 20px; box-shadow: var(--shadow);
+}
+.rule .n {
+  font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 500;
+  color: var(--brass); line-height: 1.4;
+}
+.rule h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 600; }
+.rule p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.rule p + p { margin-top: 8px; }
+
+/* ---------- 역할 분담 ---------- */
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.col {
+  background: var(--surface); border: 1px solid var(--edge);
+  border-radius: 3px; overflow: hidden;
+}
+.col.me { border-top: 3px solid var(--steel); }
+.col.you { border-top: 3px solid var(--brass); }
+
+.col header {
+  padding: 16px 20px 12px; border-bottom: 1px solid var(--edge);
+  background: var(--surface-2);
+}
+.col header h3 {
+  margin: 0; font-family: "Noto Serif KR", serif; font-size: 18px; font-weight: 700;
+}
+.col.me header h3 { color: var(--steel); }
+.col.you header h3 { color: var(--brass); }
+.col header p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+.col ul { margin: 0; padding: 8px 0; list-style: none; }
+.col li {
+  padding: 8px 20px; font-size: 14px; line-height: 1.6;
+  border-top: 1px solid var(--edge);
+}
+.col li:first-child { border-top: none; }
+.col li b { font-weight: 600; }
+.col li small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+
+/* ---------- 단계 ---------- */
+
+.stage {
+  background: var(--surface); border: 1px solid var(--edge);
+  border-radius: 3px; margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow);
+}
+.stage > header {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 14px 20px; border-bottom: 1px solid var(--edge); background: var(--surface-2);
+}
+.stage .id {
+  font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500;
+  color: var(--brass); background: var(--brass-soft);
+  border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent);
+  border-radius: 3px; padding: 1px 8px;
+}
+.stage h3 {
+  margin: 0; font-family: "Noto Serif KR", serif; font-size: 18px; font-weight: 700;
+}
+.stage .src {
+  margin-left: auto; font-family: "IBM Plex Mono", monospace;
+  font-size: 12px; color: var(--muted);
+}
+.stage .body { display: grid; grid-template-columns: 88px 1fr; }
+.stage .body > dt {
+  padding: 11px 0 11px 20px; font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); border-top: 1px solid var(--edge);
+}
+.stage .body > dd {
+  margin: 0; padding: 11px 20px 11px 12px; font-size: 14px;
+  border-top: 1px solid var(--edge); color: var(--ink-2);
+}
+.stage .body > dt:first-of-type, .stage .body > dt:first-of-type + dd { border-top: none; }
+.stage .body dd b { color: var(--ink); font-weight: 600; }
+
+.who-me  { color: var(--steel); font-weight: 600; }
+.who-you { color: var(--brass); font-weight: 600; }
+
+/* ---------- 경고 ---------- */
+
+.warn {
+  margin: 18px 0; padding: 16px 20px; background: var(--surface);
+  border: 1px solid var(--edge); border-left: 3px solid var(--alert);
+  border-radius: 3px; font-size: 14.5px; color: var(--ink-2);
+}
+.warn b { color: var(--alert); font-weight: 600; }
+.warn p { margin: 0; max-width: none; }
+.warn p + p { margin-top: 10px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: 3px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 16px; border-top: 1px solid var(--edge); vertical-align: top; }
+thead th {
+  border-top: none; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  font-weight: 500; background: var(--surface-2); white-space: nowrap;
+}
+td.mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+footer.page {
+  margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--edge);
+  color: var(--muted); font-size: 13px;
+}
+
+@media (max-width: 780px) {
+  .split { grid-template-columns: 1fr; }
+  .stage .body { grid-template-columns: 1fr; }
+  .stage .body > dt { padding: 10px 20px 0; border-top: 1px solid var(--edge); }
+  .stage .body > dt + dd { padding: 0 20px 11px; border-top: none; }
+  .stage .src { margin-left: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="page">
+  <p class="eyebrow">Sword_01 · 진행 방식</p>
+  <h1>검 키우기 작업 분담</h1>
+  <p class="lede">
+    남은 일은 전부 구현이다. 이 문서는 <b>누가 무엇을 하고, 무엇으로 완료를 판정하는지</b>를 정한다.
+    분담의 근거는 이번 세션에서 실제로 확인한 것이다 — 나는 Unity를 화면 없이 직접 돌릴 수 있고,
+    그래서 코드·씬·빌드·검증까지 내 쪽에서 닫힌다.
+  </p>
+</header>
+
+<!-- ══════════ 확인된 사실 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>먼저, 확인된 것</h2>
+    <span class="tag">2026-08-23 실측</span>
+  </div>
+  <p class="note">
+    분담을 추측으로 나누지 않기 위해 실제로 돌려 봤다. 아래는 전부 이번 세션에서 확인한 결과다.
+  </p>
+
+  <div class="facts">
+    <div class="fact">
+      <h3>Unity 배치 모드</h3>
+      <p><b>된다.</b> 에디터를 띄우지 않고 컴파일 · 에디터 스크립트 실행 · 로그 회수까지 완료. 종료 코드 0.</p>
+    </div>
+    <div class="fact">
+      <h3>소요 시간</h3>
+      <p>에셋 갱신 <b>4.8초</b> + 스크립트 컴파일 <b>1.5초</b>. 왕복 1분 안쪽이라 반복해도 부담이 없다.</p>
+    </div>
+    <div class="fact">
+      <h3>Android 빌드</h3>
+      <p>SDK · NDK · OpenJDK <b>전부 설치됨</b>. 디버그 APK는 내가 뽑을 수 있다.</p>
+    </div>
+    <div class="fact">
+      <h3>제약</h3>
+      <p>프로젝트 잠금은 <b>하나뿐</b>이다. 에디터가 열려 있으면 내 배치 실행이 실패한다.</p>
+    </div>
+  </div>
+
+  <pre><code>Unity.exe -batchmode -quit -nographics \
+  -projectPath D:\00.Sword_01\Sword \
+  -executeMethod Sword.EditorTools.TableTools.Validate \
+  -logFile &lt;로그 경로&gt;</code></pre>
+
+  <p class="note">
+    이 한 줄이 분담의 축이다. 내가 코드를 고치고 → 배치로 컴파일하고 → 로그를 읽고 → 고치는 순환이
+    <b>사용자 개입 없이</b> 돈다. 남는 것만 사용자 몫으로 넘어간다.
+  </p>
+</section>
+
+<!-- ══════════ 협업 규칙 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>협업 규칙 세 가지</h2>
+  </div>
+
+  <div class="rules">
+    <div class="rule">
+      <span class="n">1</span>
+      <div>
+        <h3>에디터는 기본적으로 닫아 둔다</h3>
+        <p>
+          Unity 프로젝트는 한 번에 한 프로세스만 연다. 에디터가 켜져 있으면 내 배치 실행도,
+          <code>ProjectSettings/*.asset</code> 직접 수정도 실패하거나 덮어써진다.
+        </p>
+        <p>
+          <b>규칙</b> — 눈으로 볼 일이 있을 때만 열고, 끝나면 닫는다.
+          작업을 넘길 때 <b>"에디터 닫았다"</b> 한마디면 나는 바로 배치를 돌릴 수 있다.
+        </p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <span class="n">2</span>
+      <div>
+        <h3>씬과 프리팹은 손으로 만들지 않고 스크립트로 만든다</h3>
+        <p>
+          나는 에디터 GUI를 쓸 수 없다. 대신 <code>[MenuItem]</code> 빌더 스크립트를 짜서
+          Canvas · SafeArea · 레이아웃 · 프리팹을 <b>코드로 생성</b>한다. 배치로 실행하면 씬이 만들어진다.
+        </p>
+        <p>
+          부수 효과가 오히려 좋다 — 씬 파일은 git에서 병합이 안 되는데, 빌더 스크립트는 병합도 되고
+          diff도 읽히고 언제든 다시 생성된다. <b>배치가 정본이고 씬은 산출물</b>로 둔다.
+        </p>
+      </div>
+    </div>
+
+    <div class="rule">
+      <span class="n">3</span>
+      <div>
+        <h3>수치는 코드에 넣지 않는다</h3>
+        <p>
+          이미 정해진 규칙이지만 분담 관점에서 다시 중요하다. 수치가 CSV에 있으면
+          <b>밸런싱이 내 작업</b>이 된다 — 값을 바꾸고 배치로 재검증하면 끝이다.
+          코드에 박히는 순간 사용자가 나를 거쳐야만 고칠 수 있게 된다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 역할 분담 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>역할 분담</h2>
+  </div>
+
+  <div class="split">
+    <div class="col me">
+      <header>
+        <h3>내가 하는 것</h3>
+        <p>사용자 개입 없이 끝까지 도는 일</p>
+      </header>
+      <ul>
+        <li><b>C# 코드 전부</b><small>게임 로직 · 데이터 · UI 바인딩 · 저장 · 서버 연동 · 광고 연동</small></li>
+        <li><b>씬 · 프리팹 · 레이아웃 생성</b><small>빌더 스크립트를 짜서 배치로 실행</small></li>
+        <li><b>컴파일 · 검증 반복</b><small>배치로 돌리고 로그를 읽어 스스로 고침</small></li>
+        <li><b>자동 테스트 작성과 실행</b><small>EditMode 테스트로 확률 판정 · 누적합 · 저장 왕복 검증</small></li>
+        <li><b>디버그 APK 빌드</b><small>SDK/NDK 확인됨. 서명 없는 빌드까지</small></li>
+        <li><b>밸런스 수치 계산</b><small>기대 비용 · DPS · 클리어 가능성 시뮬레이션 후 CSV 개정안 제시</small></li>
+        <li><b>CSV 편집과 문서 동기화</b><small>명세 · 기획서 · 테이블 명세 · CSV · CLAUDE.md 다섯 곳</small></li>
+        <li><b>git 커밋 · 브랜치 · 이력 정리</b><small>요청 시</small></li>
+      </ul>
+    </div>
+
+    <div class="col you">
+      <header>
+        <h3>사용자가 해야 하는 것</h3>
+        <p>내가 원리적으로 못 하는 일</p>
+      </header>
+      <ul>
+        <li><b>리소스 제작</b><small>직접 하기로 함. 목록은 검키우기_리소스목록.html</small></li>
+        <li><b>실기기 테스트와 감각 판정</b><small>손맛 · 터치 반응 · 연출 속도 · 글자 크기. 대체 불가</small></li>
+        <li><b>재미 판정</b><small>내가 계산해 온 밸런스 안 중에 무엇이 재미있는지</small></li>
+        <li><b>외부 계정 로그인</b><small>Unity Cloud 프로젝트 연결 · Unity Ads 대시보드 · Play Console</small></li>
+        <li><b>키스토어 생성과 비밀번호</b><small>내가 비밀번호를 다루면 안 된다. 서명 빌드는 사용자 몫</small></li>
+        <li><b>폰트 라이선스 최종 확인</b><small>후보는 내가 정리하되 결정은 사용자가</small></li>
+        <li><b>스토어 등록</b><small>스크린샷 · 설명문 · 개인정보처리방침 · 연령 등급</small></li>
+        <li><b>에디터를 열어야만 되는 미세 조정</b><small>스프라이트 피벗 · 애니메이션 곡선 · 눈으로 보는 배치</small></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warn">
+    <p>
+      <b>경계가 흐린 하나 — 화면 확인.</b>
+      나는 APK를 뽑을 수는 있지만 <b>화면이 어떻게 보이는지는 알 수 없다.</b>
+      레이아웃이 깨졌는지, 글자가 잘렸는지, 연출이 어색한지는 사용자가 봐야 한다.
+    </p>
+    <p>
+      그래서 UI가 붙는 단계(C · D)부터는 <b>내가 만들고 → 사용자가 보고 → 말로 고쳐 달라고</b> 하는
+      왕복이 생긴다. 이 왕복을 줄이려고 레이아웃 수치도 되도록 한곳에 모아 둘 것이다.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ 단계 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>단계별 진행</h2>
+    <span class="tag">기획명세 §8 개발 우선순위 기준</span>
+  </div>
+  <p class="note">
+    순서에 의미가 있다. 앞 단계가 뒤 단계의 전제라서, 건너뛰면 검증할 방법이 사라진다.
+    <b>A부터 D까지는 사용자 손이 거의 안 든다</b> — 리소스와 화면 확인만 있으면 된다.
+  </p>
+
+  <!-- 완료 -->
+  <div class="stage">
+    <header>
+      <span class="id">완료</span>
+      <h3>데이터 테이블 + CSV 로더</h3>
+      <span class="src">§8-1</span>
+    </header>
+    <dl class="body">
+      <dt>상태</dt>
+      <dd><b>끝났다.</b> 배치 검증 통과 — 오류 0. 실측 수치 4종을 로더가 그대로 재현한다.</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">A</span>
+      <h3>강화 시스템</h3>
+      <span class="src">§8-2</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>세이브 데이터 모델, 확률 판정(정수 비교), 성공 / 유지 / 하락, 주문서 소모, 길게 누르기 연속 강화(0.1초 간격)</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">전부</span> — 로직과 EditMode 테스트까지</dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">없음</span></dd>
+      <dt>완료 판정</dt>
+      <dd>배치 테스트 통과. <b>0~99강 확정 성공 · 100~999강 성공/유지 · 1000강부터 하락</b>이 테이블대로 나오는지</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">B</span>
+      <h3>주문서 획득</h3>
+      <span class="src">§8-3</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>배경 터치(<code>Touch_Scroll</code>), 방치 틱(<code>Off_Scroll</code> / <code>Off_Delay</code>), 스테이지별 획득량 반영</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">전부</span></dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">없음</span></dd>
+      <dt>완료 판정</dt>
+      <dd>배치 테스트. 터치 입력은 이 단계에서 코드로만 검증하고, 실제 터치 감각은 C에서 본다</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">C</span>
+      <h3>메인 UI + 숫자 축약</h3>
+      <span class="src">§8-4</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>Canvas 1080×1920 · Scaler Match 0.5 · SafeArea, 검 · 스탯 4종 · 주문서 · 강화 버튼 · 도전 버튼 · 실패 카운터, 축약 표기(K/M/B/T → aa, ab …), 배경 터치와 버튼 입력 충돌 정리</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">빌더 스크립트로 화면 생성</span> + 바인딩 코드 + 축약 표기 테스트</dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">임시 리소스 20개 투입</span>, 에디터에서 눈으로 보고 배치 · 크기 피드백</dd>
+      <dt>완료 판정</dt>
+      <dd>실기기에서 강화가 손으로 돌아간다. <b>여기서 처음 게임처럼 보인다</b></dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">D</span>
+      <h3>전투 · 검 파괴 · 초기화</h3>
+      <span class="src">§8-5, §8-6</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>몬스터 순차 스폰(1마리씩), 자동 전투, 제한 시간, 보스, 클리어 / 실패, 누적 실패 10회 → 검 파괴 → 초기화</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">전부</span>. 공격 속도는 <b>누적 시간에서 간격을 빼는 while 루프</b>로 처리해 프레임 상한에 걸리지 않게 한다</dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">몬스터 11 · 배경 리소스</span>, 전투 속도 체감 판정</dd>
+      <dt>완료 판정</dt>
+      <dd>한 런이 처음부터 검 파괴까지 끊기지 않고 돈다. <b>이 시점이 첫 플레이 가능 빌드</b></dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">E</span>
+      <h3>저장 · 오프라인 보상</h3>
+      <span class="src">§8-7</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>로컬 저장 + 암호화, <code>OnApplicationPause(true)</code> 주 세이브, 오프라인 경과 시간 보상</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">전부</span> + 저장 왕복 테스트</dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">실기기에서 강제 종료 · 기기 시간 변경 테스트</span> — 에뮬레이터로는 못 믿는다</dd>
+      <dt>완료 판정</dt>
+      <dd>앱을 죽였다 켜도 상태가 그대로. 시간을 돌려도 보상이 터지지 않는다</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">F</span>
+      <h3>Unity Cloud 계정 + 랭킹</h3>
+      <span class="src">§8-8, §8-9</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>익명 계정 생성, 아이디 저장, 랭킹 등록 · 조회. score 하나만 올리고 동점은 같은 순위</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">연동 코드 전부</span></dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">먼저 필요</span> — Unity Dashboard에서 프로젝트 생성, Cloud Save · Leaderboards 켜고 프로젝트 ID를 알려줄 것. <b>이게 없으면 F는 시작이 안 된다</b></dd>
+      <dt>완료 판정</dt>
+      <dd>기기 두 대에서 각각 등록한 기록이 한 랭킹에 보인다</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">G</span>
+      <h3>리워드 광고 2종</h3>
+      <span class="src">§8-10</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>하락률 −5%p, 주문서 ×2. 각 3분 · 쿨타임 3분 · 중첩 가능 · 남은 시간 표시. 로드 실패 시 미지급 + 토스트</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">연동 코드와 버프 적용</span></dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">먼저 필요</span> — Unity Ads 대시보드에서 게임 ID · 배치 ID 발급</dd>
+      <dt>완료 판정</dt>
+      <dd>테스트 광고가 뜨고 버프가 실제로 적용된다. <code>Suc_Rate</code>는 건드리지 않는지 확인</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">H</span>
+      <h3>밸런싱</h3>
+      <span class="src">확정 사항 — 구현 후</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>가데이터를 실제 수치로 교체. 아래 「밸런싱은 여기서」 참조</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">시뮬레이션과 개정안</span> — 수치를 바꾸고 배치로 재검증해 결과를 표로 제시</dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">플레이하고 고르기</span>. 재미는 계산으로 안 나온다</dd>
+      <dt>완료 판정</dt>
+      <dd>한 런이 목표 시간 안에 끝나고, 도전이 실제로 어려워진다</dd>
+    </dl>
+  </div>
+
+  <div class="stage">
+    <header>
+      <span class="id">I</span>
+      <h3>출시</h3>
+      <span class="src">§8-11 이후</span>
+    </header>
+    <dl class="body">
+      <dt>내용</dt>
+      <dd>연출 · 사운드 마무리, 서명 빌드, 스토어 등록</dd>
+      <dt>나</dt>
+      <dd><span class="who-me">빌드 설정 · IL2CPP · 압축 · 버전 관리 · 용량 점검</span></dd>
+      <dt>사용자</dt>
+      <dd><span class="who-you">키스토어 생성과 비밀번호</span>, Play Console 등록, 스크린샷, 개인정보처리방침, 연령 등급 설문</dd>
+      <dt>완료 판정</dt>
+      <dd>내부 테스트 트랙에 올라가고 다른 기기에서 설치된다</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ══════════ 매 세션 절차 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>매 세션 절차</h2>
+    <span class="tag">며칠씩 끊어서 하는 프로젝트라</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>시점</th><th>누가</th><th>무엇을</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">시작</td>
+          <td><span class="who-you">사용자</span></td>
+          <td>에디터가 열려 있으면 닫고, <b>"에디터 닫았다"</b>고 알려 준다. 지난번 봤던 문제가 있으면 그것부터</td>
+        </tr>
+        <tr>
+          <td class="mono">시작</td>
+          <td><span class="who-me">나</span></td>
+          <td>CLAUDE.md 「이어서 시작하기」를 읽고 현재 지점을 확인한 뒤, 할 일을 먼저 말하고 시작</td>
+        </tr>
+        <tr>
+          <td class="mono">작업 중</td>
+          <td><span class="who-me">나</span></td>
+          <td>코드 → 배치 컴파일 → 로그 확인 → 수정. 통과할 때까지 혼자 돈다</td>
+        </tr>
+        <tr>
+          <td class="mono">확인 필요</td>
+          <td><span class="who-me">나</span></td>
+          <td>화면을 봐야 하는 지점에 오면 <b>무엇을 확인해 달라는지 구체적으로</b> 적어서 넘긴다</td>
+        </tr>
+        <tr>
+          <td class="mono">확인</td>
+          <td><span class="who-you">사용자</span></td>
+          <td>에디터를 열어 Play 또는 APK 설치. 본 것을 말로 알려 준다 — 스크린샷이면 더 좋다</td>
+        </tr>
+        <tr>
+          <td class="mono">끝</td>
+          <td><span class="who-me">나</span></td>
+          <td>CLAUDE.md 재개 지점 갱신 + 커밋(요청 시). 다음에 뭘 할지 한 줄로 남긴다</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    확인 요청은 <b>"봐 주세요"가 아니라 항목으로</b> 넘긴다 — 무엇을 눌러서 무엇이 보이면 통과인지.
+    며칠 뒤에 봐도 그대로 실행할 수 있어야 한다.
+  </p>
+</section>
+
+<!-- ══════════ 밸런싱 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>밸런싱은 여기서</h2>
+    <span class="tag">H단계</span>
+  </div>
+  <p class="note">
+    현재 CSV는 전부 가데이터고, 아래 세 가지는 <b>이미 알고 있으면서 미뤄 둔 것</b>이다.
+    구현을 멈출 이유가 아니라 H단계에서 처리할 목록이다.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>문제</th><th>지금 값</th><th>고칠 곳</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>스테이지 난이도가 500행 내내 같다</td>
+          <td class="mono">배율 전부 1<br>(만분율 등배는 10000)</td>
+          <td class="mono">Stage.csv<br>Monster_NN_Hp / Def</td>
+        </tr>
+        <tr>
+          <td>치명타 확률이 상한 80%에 못 닿는다</td>
+          <td class="mono">3000강에서 50.1%</td>
+          <td class="mono">Enchant.csv<br>Cri_Rate 구간</td>
+        </tr>
+        <tr>
+          <td>오프라인 12시간 보상이 한 판을 끝낸다</td>
+          <td class="mono">432,000장<br>(만강 비용 317,740장)</td>
+          <td class="mono">Stage.csv<br>Off_Scroll / Off_Delay</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <p>
+      <b>아직 정해지지 않아 구현을 막을 수 있는 것 두 가지.</b> 해당 단계 전에 결정이 필요하다.
+    </p>
+    <p>
+      <b>①</b> 스테이지 번호 ↔ Index 매핑 — <code>bestStage=0</code>일 때 어느 행을 보는가. <b>D단계 전</b>에 필요하다.<br>
+      <b>②</b> 치확 상한 80% · 공속 상한 5.0/s를 어디에 둘 것인가. <code>docs/decisions.md</code>에는 확정돼 있는데
+      CSV에 열이 없다. <b>D단계 전</b>에 필요하다. Base에 열 2개를 더하는 쪽을 권한다.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ 위험 ══════════ -->
+<section>
+  <div class="sec-head">
+    <h2>미리 아는 위험</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>위험</th><th>왜 생기나</th><th>대응</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>에디터 잠금 충돌</td>
+          <td>에디터가 열린 채로 내가 배치를 돌리면 실패한다</td>
+          <td>넘길 때 닫혔는지 한마디. 실패해도 프로젝트는 안 망가진다</td>
+        </tr>
+        <tr>
+          <td>씬 파일 충돌</td>
+          <td><code>.unity</code>는 git 병합이 안 된다</td>
+          <td>빌더 스크립트로 생성. 손으로 고친 씬은 스크립트에 되먹임</td>
+        </tr>
+        <tr>
+          <td>초당 47회 공격</td>
+          <td>Update 한 번에 한 대씩 때리면 60fps에서 공속 상한이 60에 걸린다</td>
+          <td>누적 시간 while 루프. 연출은 프레임당 1회로 분리</td>
+        </tr>
+        <tr>
+          <td>연속 강화가 연출을 밟는다</td>
+          <td>0.1초 간격 반복 + 이펙트 + 사운드가 겹친다</td>
+          <td>연속 중에는 숫자 롤링만. 사운드는 재생 간격 제한</td>
+        </tr>
+        <tr>
+          <td>문서 다섯 곳이 어긋난다</td>
+          <td>이 프로젝트의 원래 문제였다</td>
+          <td>결정이 나면 다섯 곳을 함께 고치고 이유는 decisions.md에</td>
+        </tr>
+        <tr>
+          <td>외부 계정 대기</td>
+          <td>F · G는 사용자가 대시보드를 만들기 전엔 시작할 수 없다</td>
+          <td>E 하는 동안 미리 만들어 두면 대기가 사라진다</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="page">
+  <p>
+    근거 — 기획명세 §8 개발 우선순위 · <code>docs/decisions.md</code> · 이번 세션 배치 모드 실측.<br>
+    함께 보는 문서 — <code>검키우기_리소스목록.html</code> (리소스 107개) · <code>CLAUDE.md</code> (재개 지점).
+    2026-08-23 작성.
+  </p>
+</footer>
+
+</div>
