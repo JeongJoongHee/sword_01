@@ -17,6 +17,35 @@
         public static long StatValue(StatType stat, int level) =>
             GameTables.Base[stat] + GameTables.Enchant.Cumulative(stat, level);
 
+        /// <summary>
+        /// 이 스탯의 상한(만분율). 상한이 없는 스탯은 0을 돌려준다.
+        /// 값은 Base.csv 에 있다 — 코드에 박지 않는다.
+        /// </summary>
+        public static long Cap(StatType stat) => stat switch
+        {
+            StatType.CriRate => GameTables.Base.CapCriRate,
+            StatType.AttackSpeed => GameTables.Base.CapAttackSpeed,
+            _ => 0,
+        };
+
+        /// <summary>
+        /// 상한을 적용한 스탯값. <b>전투와 화면 표시는 이쪽을 쓴다.</b>
+        /// <see cref="StatValue"/> 는 상한 없는 원값이라 "얼마나 넘겼는지" 보여줄 때만 쓸 것.
+        /// </summary>
+        public static long EffectiveStatValue(StatType stat, int level)
+        {
+            long raw = StatValue(stat, level);
+            long cap = Cap(stat);
+            return cap > 0 && raw > cap ? cap : raw;
+        }
+
+        /// <summary>상한에 이미 닿았는가. 화면에서 "MAX" 를 띄울 때 쓴다.</summary>
+        public static bool IsCapped(StatType stat, int level)
+        {
+            long cap = Cap(stat);
+            return cap > 0 && StatValue(stat, level) >= cap;
+        }
+
         /// <summary>만분율 정수를 배율(1.0 = 100%)로. 화면 표시·실수 계산용.</summary>
         public static double ToRatio(long myriad) => myriad / (double)Myriad;
 

@@ -1,2 +1,2 @@
-﻿Index,Stat_Attack,Stat_Cri_Rate,Stat_Cri_Damage,Stat_Attack_Speed
-100,1,10,100,10000
+﻿Index,Stat_Attack,Stat_Cri_Rate,Stat_Cri_Damage,Stat_Attack_Speed,Cap_Cri_Rate,Cap_Attack_Speed,Break_Fail_Cnt,Off_Max_Sec
+100,1,10,100,10000,8000,50000,10,43200
