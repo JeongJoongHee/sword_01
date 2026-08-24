@@ -8,7 +8,7 @@
 
 ## 이어서 시작하기
 
-> **마지막 작업 2026-08-23 · 이 프로젝트는 며칠씩 끊어서 진행한다. 세션을 새로 열면 여기부터 읽을 것.**
+> **마지막 작업 2026-08-24 · 이 프로젝트는 며칠씩 끊어서 진행한다. 세션을 새로 열면 여기부터 읽을 것.**
 
 **지금까지 한 일**
 
@@ -16,17 +16,21 @@
 2. Unity 프로젝트 생성 · 세로 고정 · Android 전환
 3. **테이블 로더 완료** — 「테이블 로더」 참고. 배치 검증 통과
 4. **리소스 받을 판 완료** — 폴더 · 자동 임포트 규칙 · 이름 점검기. 「리소스」 참고
+5. **A~E단계 게임 로직 완료 (2026-08-24)** — 「게임 로직」 참고. EditMode 테스트 **106개 통과**
+   - A 강화 · B 주문서 획득 · D 전투/검 파괴/초기화 · E 저장/오프라인 보상
 
-**지금 사용자가 하고 있는 일 (2026-08-23 시작)**
+**다음은 C단계 — 메인 UI.** 로직은 다 있고 **화면만 없다.** 여기부터는 눈으로 봐야 해서
+사용자와 왕복이 생긴다. 리소스가 어느 정도 모인 뒤에 몰아서 하는 편이 싸다.
+
+> **F(랭킹) · G(광고)는 사용자가 먼저 해야 한다** — Unity Dashboard에서 프로젝트를 만들고
+> Cloud Save · Leaderboards를 켠 뒤 프로젝트 ID를, Unity Ads에서 게임 ID · 배치 ID를 알려줄 것.
+> 이게 없으면 시작이 안 된다.
+
+**사용자가 병행하고 있는 일**
 
 1. **산발된 문서를 한 곳으로 통합** + 테이블 규칙과 어긋난 부분 점검
-2. **기본 리소스 제작** — 목록은 `검키우기_리소스목록.html`
-
-**둘 다 끝나면 A단계(강화 시스템)부터 시작한다.** 진행 방식과 역할 분담은
-`검키우기_작업분담.html`에 정리돼 있다.
-
-> **A단계는 리소스가 없어도 시작할 수 있다.** 순수 로직이라 테이블만 있으면 된다.
-> 사용자가 먼저 하자고 하면 기다리지 말고 들어갈 것.
+2. **기본 리소스 제작** — 목록은 `검키우기_리소스목록.html`.
+   현재 `검 리소스/`에 검 10종과 Scroll이 들어와 있다(아직 Unity 밖). 「리소스」의 주의 참고
 
 **문서 통합할 때 같이 정하면 좋은 것** — 아래 「미결정」 2건이 D단계(전투)를 막는다.
 문서를 어차피 훑는 김에 결정하면 나중에 두 번 안 본다.
@@ -59,6 +63,7 @@
 | `검키우기_작업분담.html` | **진행 방식과 역할 분담.** A~I 단계, 매 세션 절차, 위험 목록 |
 | `검키우기_리소스목록.html` | 리소스 107개 체크리스트. 수량·크기·제작 순서 |
 | `점검.ps1` | 에디터 없이 테이블·리소스 상태 확인 |
+| `run-tests.ps1` | 에디터 없이 EditMode 테스트 실행. 통과/실패 수와 실패한 테스트 이름만 찍는다 |
 | `부족한 부분 수정.docx` | 32건에 대한 사용자 답변 원본 |
 
 2차 검토 리포트 → https://claude.ai/code/artifact/dcdc22eb-e747-428e-8ca1-37c60dc32bc1
@@ -80,6 +85,9 @@
   → 중간에 float를 거치면 오차가 누적돼 "성공률 100%인데 실패"가 나온다.
   float 변환은 화면에 표시할 때만
 - Index 체계 — Enchant 10만대(스탯별 +10만), Monster 5000대, Stage `100000~100499`
+- **스테이지 번호 1 = Stage Index 100000.** `bestStage = 0`이면 도전 스테이지는 1이다
+- **상한·전역 상수는 `Base.csv`에 있다** — `Cap_Cri_Rate` 8000 · `Cap_Attack_Speed` 50000 ·
+  `Break_Fail_Cnt` 10 · `Off_Max_Sec` 43200. 코드에 박지 않는다
 - 수치 타입은 **double / long**. int(약 21억)로는 부족하다
 - **Enchant 구간은 스탯별 레벨로 조회한다.** 4스탯 합계가 아니다
 
@@ -93,7 +101,7 @@
 
 | 테이블 | 행수 | 핵심 컬럼 |
 |---|---|---|
-| Base | 1 | `Stat_Attack` `Stat_Cri_Rate` `Stat_Cri_Damage` `Stat_Attack_Speed` |
+| Base | 1 | 4스탯 기본값 + `Cap_Cri_Rate` `Cap_Attack_Speed` `Break_Fail_Cnt` `Off_Max_Sec` |
 | Enchant | 120 | `Stat`(4종) × `Start_Lv`~`End_Lv`(0~2999, 100단위) / `Enchant_Value` `Enchant_Down_Value` `Suc_Rate` `Down_Rate` `Need_Cnt` |
 | Monster | 11 | `Monster_Type`(1=일반, 2=중간보스 예약, 3=보스) `Monster_Hp` `Monster_Def` |
 | Stage | 500 | `Bg_img`(문자열 `Bg_N`) `Touch_Scroll` `Off_Scroll` `Off_Delay` / 일반몹 슬롯 5 + 보스 1 / `Limit` |
@@ -121,6 +129,35 @@
 - **씬·프리팹은 손으로 만들지 않고 `[MenuItem]` 빌더 스크립트로 생성한다.**
   `.unity` 는 git 병합이 안 되지만 빌더 스크립트는 병합도 diff 도 된다
 
+### EditMode 테스트도 배치로 돈다
+
+```
+"C:\Program Files\Unity Hub\6000.0.81f1\Editor\Unity.exe" \
+  -batchmode -nographics -runTests \
+  -projectPath "D:\00.Sword_01\Sword" \
+  -testPlatform EditMode \
+  -testResults <결과 xml 경로> -logFile <로그 경로>
+```
+
+- **`-runTests` 에는 `-quit` 를 붙이지 않는다.** 테스트가 끝나기 전에 에디터가 죽는다
+- 결과는 NUnit XML. `<test-run>` 의 `total` / `passed` / `failed` 만 보면 된다
+- 로그 콘솔은 한글이 깨져 보이지만 **파일 자체는 UTF-8로 멀쩡하다.** 숫자만 읽으면 된다
+
+### 어셈블리 구성
+
+테스트 어셈블리는 Unity의 기본 어셈블리(`Assembly-CSharp`)를 참조할 수 없다.
+그래서 게임 코드를 asmdef로 갈라 뒀다.
+
+| asmdef | 범위 |
+|---|---|
+| `Assets/Scripts/Sword.Runtime.asmdef` | `Data/` `Game/` — 게임 코드 전부 |
+| `Assets/Scripts/Editor/Sword.Editor.asmdef` | 에디터 메뉴·임포트 규칙. Editor 전용 |
+| `Assets/Tests/EditMode/Sword.Tests.EditMode.asmdef` | 테스트. Editor 전용 |
+
+**`Scripts/` 아래에 새 폴더를 만들면 자동으로 `Sword.Runtime` 에 들어간다.**
+에디터 전용 코드는 반드시 `Scripts/Editor/` 아래에 둘 것 — asmdef 안에서는
+"Editor 라는 이름의 폴더" 규칙이 통하지 않는다.
+
 ## 테이블 로더
 
 `Sword/Assets/Scripts/Data/` — CSV 5종을 읽어 메모리에 올리는 층. **이미 검증까지 끝났다.**
@@ -140,9 +177,89 @@
 - Enchant는 로드 시점에 **스탯별 레벨 배열로 펼쳐지고 누적합이 미리 계산된다.**
   `Formula.StatValue(stat, lv)`는 O(1). 구간 검색도 Σ 루프도 런타임에 없다
 - 값이 이상하면 조용히 0을 돌려주지 않고 **파일·줄번호·열 이름을 붙여 예외를 던진다**
-- 스테이지 번호 ↔ Index 매핑은 **아직 미결정이라 로더에서 정하지 않았다.**
-  `StageTable.Get(index)` 와 `StageTable.InOrder[i]` 둘 다 열어 뒀다
-- 치확 상한 80% · 공속 상한 5.0/s 는 **CSV에 열이 없다.** 전투 구현할 때 어디에 둘지 정할 것
+- **스테이지 번호 ↔ Index 매핑은 `StageTable`이 안다.** `ByNumber(1)` = Index 100000.
+  100000을 코드에 박지 않고 CSV 첫 Index에서 읽으며, Index가 1씩 이어지는지 로드할 때 검사한다
+- **`Base.csv`는 이제 전역 값 테이블이다** — 0강 스탯 4종에 더해 `Cap_Cri_Rate`
+  `Cap_Attack_Speed` `Break_Fail_Cnt` `Off_Max_Sec` 가 들어 있다.
+  상한 적용은 `Formula.EffectiveStatValue` / `Formula.IsCapped`
+
+## 게임 로직 (A~E단계)
+
+`Sword/Assets/Scripts/Game/` — **완료. EditMode 테스트 106개 통과 (2026-08-24).**
+UnityEngine에 기대는 것은 저장(`JsonUtility` · 파일)뿐이고 나머지는 전부 순수 로직이다.
+
+| 파일 | 단계 | 역할 |
+|---|---|---|
+| `PlayerState.cs` | A | 저장되는 상태 전부. `ResetForNewRun()`이 검 파괴 시 초기화 |
+| `EnchantService.cs` | A | 강화 판정 한 번. `Try(state, stat, random, modifiers)` |
+| `IRandomSource.cs` | A | 난수원 인터페이스 + `SystemRandomSource` |
+| `HoldRepeater.cs` | A | 길게 누르기 연속 강화 타이머 |
+| `Progress.cs` | B | "지금 몇 스테이지인가"의 유일한 답 |
+| `ScrollIncome.cs` | B | 배경 터치 · 방치 틱 · 오프라인 보상 계산 |
+| `CombatStats.cs` | D | 상한이 적용된 전투 스탯 |
+| `Battle.cs` | D | 스테이지 도전 한 번 |
+| `Run.cs` | D | 도전 결과 반영 · 검 파괴 · 초기화 |
+| `SaveCodec.cs` | E | AES 암호화 + 변조 감지 |
+| `SaveStore.cs` | E | 저장 위치와 시계. 테스트가 갈아 끼운다 |
+| `SaveSystem.cs` | E | 저장 · 읽기 · 오프라인 경과 시간 |
+
+### 화면이 붙일 자리
+
+전역 싱글턴을 안 만들었다. **화면이 `PlayerState` 하나를 들고 각 서비스에 넘긴다.**
+
+```csharp
+var save   = new SaveSystem();              // 기본값 = 실제 파일 + 실제 시계
+var load   = save.Load();
+var state  = load.State;
+ScrollIncome.GrantOffline(state, load.OfflineSeconds);   // 돌아오신 것을 환영합니다
+
+var rng    = new SystemRandomSource();
+var income = new ScrollIncome();            // 방치 틱 누적을 들고 있다
+
+income.Touch(state);                        // 배경 터치
+income.Tick(state, Time.deltaTime);         // 매 프레임
+EnchantService.Try(state, stat, rng);       // 강화 버튼
+
+var battle = Run.Challenge(state, rng);     // 도전 버튼
+battle.Tick(Time.deltaTime);                // 전투 중 매 프레임
+var outcome = Run.Finish(state, battle);    // 끝나면
+
+save.Save(state);                           // OnApplicationPause(true)
+```
+
+### 알아 둘 것
+
+- **결과는 항상 값으로 돌아온다.** `EnchantResult` · `BattleTick` · `RunOutcome` ·
+  `LoadResult`. 연출은 이것만 보면 되고 내부를 들여다볼 필요가 없다
+- **하락 판정은 실패 안에서 한 번 더 굴린다.** 실제 하락 확률은 (1 − 성공률) × 하락률이지
+  `Down_Rate` 그대로가 아니다. 난수는 성공 시 1번, 실패 시 2번 소비된다
+- **`Run.Finish`는 검이 부서지면 그 자리에서 초기화까지 한다.** 랭킹 등록 화면을 띄운 뒤로
+  미루면 "취소했더니 초기화가 안 됐다"가 나온다. 올릴 점수는 `RunOutcome.Score`로 들고 나간다
+- **누적 시간에서 간격을 빼는 while 루프**를 세 곳이 같은 방식으로 쓴다 —
+  `HoldRepeater` · `ScrollIncome.Tick` · `Battle.Tick`. 전부 프레임당 상한이 있고,
+  상한에 걸리면 밀린 몫을 **버린다**(다음 프레임으로 넘기면 폭주가 이어진다)
+- 광고 버프는 `EnchantModifiers.Ad`(하락률 −500) 와 `ScrollModifiers.Ad`(주문서 ×2).
+  이 둘만 아직 CSV에 열이 없는 상수다 — 흔들리기 시작하면 Base.csv로 옮길 것
+- 세이브 암호화는 **난독화지 보안이 아니다.** 열쇠가 앱에 같이 들어간다.
+  목적은 파일을 열어 숫자를 고치는 것을 막고 깨진 세이브를 알아채는 것
+- **깨진 세이브는 예외를 안 던지고 새 상태를 돌려준다.** 왜 그랬는지는 `LoadResult.Status`에 있다
+
+### 테스트가 잠가 둔 것
+
+`Sword/Assets/Tests/EditMode/`. **확률·수치를 테스트에 적지 않고 CSV에서 읽어 비교한다** —
+밸런싱으로 수치를 바꿔도 규칙이 유지되는지 그대로 검증된다.
+
+| 파일 | 잠근 것 |
+|---|---|
+| `EnchantTests` | 0~99강 확정 성공 · 100~999강 유지 · 1000강부터 하락(4스탯 전부) · 주문서 소모 · 최대 레벨 · 광고 버프 경계 · 정수 비교 |
+| `PlayerStateTests` | 초기화 범위 표 · 강화 수치 합 · 망가진 저장값 복구 · **실측 수치 12종 재현** |
+| `HoldRepeaterTests` | 첫 뜸 · 간격 · 프레임률 독립 · 상한과 폭주 방지 |
+| `ScrollIncomeTests` | 스테이지↔Index 왕복 · 도전 스테이지 계산 · 터치/방치 획득 · 광고 ×2 · 오프라인 상한 · long 넘침 |
+| `BattleTests` | 순차 등장 · 빈 슬롯 · 보스 순서 · **오버킬 이월 없음** · 제한 시간 · 공속 상한 5.0/s · 치명타 발동 시에만 · 검 파괴와 초기화 · **한 런 통짜 시뮬레이션** |
+| `SaveSystemTests` | 저장 왕복(메모리·실파일) · 평문 노출 없음 · 변조 거절 · 미래 판 거절 · **시계를 되돌려도 보상 없음** · 앱을 죽였다 켜는 흐름 |
+
+**돌리는 법** — 저장소 루트의 `run-tests.ps1`. 에디터가 닫혀 있어야 한다.
+컴파일 오류가 있으면 오류만, 없으면 통과/실패 수와 실패한 테스트 이름을 찍는다.
 
 ## 확정된 계산식
 
@@ -239,24 +356,23 @@ score 하나만 올리고 **동점은 같은 순위**로 둔다. 아이디 중�
 
 ## 미결정 — 작업 전 반드시 확인
 
-- 스테이지 번호 ↔ Index 매핑 (`bestStage=0`일 때 참조할 행)
-- 치확 상한 80% · 공속 상한 5.0/s 를 **어디에 둘 것인가.**
-  `docs/decisions.md`에는 확정돼 있지만 CSV에는 열이 없다.
-  Base에 열을 더할지 / 별도 Config 테이블을 만들지 / 코드 상수로 둘지 — 전투 구현 전에 정할 것
-- 계정 복구 수단 (기기 변경 시) — 기획명세 §9에 미정으로 남아 있음
+- 계정 복구 수단 (기기 변경 시) — 기획명세 §9에 미정으로 남아 있음. F단계를 막는다
+- 광고 버프 −500 / ×2 와 연속 강화 간격 0.1초를 CSV로 옮길지.
+  지금은 코드 상수다. **값이 흔들리기 시작하면 Base.csv로 옮길 것**
 
 ---
 
-## 구현 시 미리 잡을 것
+## 남은 화면 작업에서 잡을 것 (C단계)
 
-- **초당 47회 공격을 Update 한 번에 한 대로 처리하지 말 것.** 60fps에서 프레임당 1타로 묶으면
-  공격속도 상한이 60에 걸린다. 누적 시간에서 공격 간격을 빼는 while 루프로 처리하고,
-  연출은 실제 타격 횟수와 분리해 프레임당 1회만 재생
-- CSV → ScriptableObject 에디터 변환. Enchant는 스탯별로 배열에 펼쳐두면 구간 검색이 사라진다
+로직 쪽 주의사항은 이미 코드에 반영됐다. 여기 남은 것은 **화면을 붙일 때** 걸리는 것들이다.
+
 - 1080×1920 세로 고정, Canvas Scaler Match 0.5, Safe Area 전 화면 적용
 - 배경 터치 영역과 강화 버튼의 입력 충돌(길게 누르기 중 배경 터치 판정)을 초기에 정리
-- 저장은 `OnApplicationPause(true)`가 실질 메인 세이브 지점
 - 숫자 축약 표기 K / M / B / T → aa, ab, ac …
+- **연출은 실제 타격 횟수와 분리한다.** `BattleTick.Attacks`가 한 프레임에 여러 대일 수 있으므로
+  이펙트·사운드는 프레임당 1회만 재생할 것
+- `OnApplicationPause(true)` 에서 `SaveSystem.Save(state)` 를 부르는 것을 잊지 말 것.
+  안드로이드는 `OnApplicationQuit` 없이 죽는 일이 흔하다
 
 ---
 
@@ -278,6 +394,19 @@ Sword/Assets/Resources/
 
 **파일명은 CSV 값 그대로.** 배경은 `Bg_1`처럼 0을 안 채우고 검은 `Sword_01`처럼 채운다.
 몬스터는 `Orc` / `Orc_02`가 섞여 있다. 어긋나면 런타임에 조용히 그림만 안 뜬다.
+
+### 아직 Unity 밖에 있는 것 (2026-08-24)
+
+저장소 루트 `검 리소스/`에 사용자가 만든 그림이 들어와 있다. **아직 넣지 않았다.**
+
+| 위치 | 내용 | 문제 |
+|---|---|---|
+| `검 리소스/` | Sword_01~10, Scroll | 512×512 (목록 기준은 512×1024) |
+| `검 리소스/변환 완료/` | sword_01~10 | 이름이 **소문자**, 크기가 제각각(720×1456 ~ 2048×2052) |
+
+넣기 전에 **이름을 `Sword_01` 형식으로 맞추고 크기를 512×1024로 통일**할 것.
+그냥 넣으면 `리소스 점검`은 통과할 수도 있지만(Windows가 대소문자를 안 가림)
+Android 빌드에서 조용히 안 뜬다.
 
 ### 넣으면 알아서 되는 것
 
