@@ -1,0 +1,604 @@
+<title>검 키우기 남은 일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+/* 리소스목록과 같은 계열로 맞춘다 — 나란히 놓고 쓰는 문서다.
+   주인은 색으로 나눈다: 따뜻한 놋쇠 = 당신 손, 차가운 강철 = 내 손. */
+:root{
+  --ground:#e9ebf0; --surface:#ffffff; --surface-2:#f2f4f8;
+  --ink:#171a20; --ink-2:#454c59; --muted:#757d8c;
+  --edge:#d2d7e1; --edge-strong:#b6bdca;
+  --you:#8a6414; --you-soft:#f4ead1;
+  --me:#345a86;  --me-soft:#e2ebf6;
+  --done:#2f6b52; --done-soft:#dcebe4;
+  --alert:#8f3a2a; --alert-soft:#f7e2dd;
+  --shadow:0 1px 2px rgba(23,26,32,.06), 0 8px 24px -12px rgba(23,26,32,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f1217; --surface:#171b22; --surface-2:#1e232b;
+    --ink:#e7eaf0; --ink-2:#b3bac7; --muted:#7c8595;
+    --edge:#2a303a; --edge-strong:#3b4350;
+    --you:#d8a63f; --you-soft:#332912;
+    --me:#7fa5cf;  --me-soft:#182535;
+    --done:#5aa383; --done-soft:#1d3b30;
+    --alert:#d9755f; --alert-soft:#3a201a;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f1217; --surface:#171b22; --surface-2:#1e232b;
+  --ink:#e7eaf0; --ink-2:#b3bac7; --muted:#7c8595;
+  --edge:#2a303a; --edge-strong:#3b4350;
+  --you:#d8a63f; --you-soft:#332912;
+  --me:#7fa5cf;  --me-soft:#182535;
+  --done:#5aa383; --done-soft:#1d3b30;
+  --alert:#d9755f; --alert-soft:#3a201a;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif; font-size:15px; line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 clamp(18px,4vw,28px) 90px}
+
+/* ── 머리 ── */
+header.page{padding:clamp(40px,6vw,68px) 0 26px; border-bottom:1px solid var(--edge)}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.15em;
+  text-transform:uppercase; color:var(--you); margin:0 0 13px;
+}
+h1{
+  font-family:"Noto Serif KR",serif; font-weight:700; font-size:clamp(30px,5vw,44px);
+  line-height:1.2; letter-spacing:-.02em; margin:0 0 14px; text-wrap:balance;
+}
+.lede{margin:0; max-width:64ch; color:var(--ink-2); font-size:16px}
+.lede b{color:var(--ink); font-weight:600}
+
+/* ── 단계 띠 ── */
+.phases{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:6px; margin:26px 0 0}
+.ph-cell{
+  background:var(--surface); border:1px solid var(--edge); border-top:3px solid var(--edge-strong);
+  border-radius:3px; padding:9px 10px 10px;
+}
+.ph-cell.done{border-top-color:var(--done)}
+.ph-cell.now{border-top-color:var(--you); background:var(--you-soft)}
+.ph-cell.wait{border-top-color:var(--alert)}
+.ph-cell .l{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); display:block;
+}
+.ph-cell .n{font-family:"Noto Serif KR",serif; font-weight:700; font-size:14px; display:block; margin:1px 0 3px}
+.ph-cell .s{font-size:10.5px; color:var(--muted); line-height:1.45; display:block}
+.ph-cell.done .l{color:var(--done)}
+.ph-cell.now .l{color:var(--you)}
+.ph-cell.wait .l{color:var(--alert)}
+
+/* ── 진행 막대 ── */
+.progress{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:16px;
+  padding:13px 0; margin-bottom:6px;
+  background:color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--edge);
+}
+.progress .count{
+  font-family:"IBM Plex Mono",monospace; font-size:13.5px; font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.progress .count b{color:var(--you); font-weight:500}
+.bar{flex:1; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--edge); overflow:hidden}
+.bar span{display:block; height:100%; width:0; background:var(--you); transition:width .35s cubic-bezier(.4,0,.2,1)}
+button.reset{
+  font:500 12px/1 "IBM Plex Mono",monospace; color:var(--muted); background:none;
+  border:1px solid var(--edge); border-radius:4px; padding:7px 11px; cursor:pointer;
+}
+button.reset:hover{color:var(--ink); border-color:var(--edge-strong)}
+button.reset:focus-visible{outline:2px solid var(--you); outline-offset:2px}
+
+/* ── 지금 할 일 ── */
+.next{
+  margin:26px 0 0; padding:20px 22px; background:var(--surface);
+  border:1px solid var(--edge); border-left:3px solid var(--you);
+  border-radius:3px; box-shadow:var(--shadow);
+}
+.next h2{font-family:"Noto Serif KR",serif; font-size:19px; margin:0 0 8px}
+.next p{margin:0 0 12px; color:var(--ink-2); max-width:66ch}
+.next p:last-child{margin:0}
+.next .pair{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px}
+@media(max-width:620px){.next .pair{grid-template-columns:1fr}}
+.next .pair > div{padding:12px 14px; border-radius:3px; font-size:13.5px; line-height:1.6}
+.next .yours{background:var(--you-soft); border:1px solid color-mix(in srgb,var(--you) 30%,transparent)}
+.next .mine{background:var(--me-soft); border:1px solid color-mix(in srgb,var(--me) 30%,transparent)}
+.next .pair h3{font-family:"Noto Serif KR",serif; font-size:14px; margin:0 0 5px}
+.next .yours h3{color:var(--you)} .next .mine h3{color:var(--me)}
+.next .pair ul{margin:0; padding-left:17px; color:var(--ink-2)}
+.next .pair li{margin-bottom:3px}
+
+/* ── 절 ── */
+section{margin-top:52px}
+.sec-head{
+  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+  padding-bottom:9px; border-bottom:2px solid var(--ink); margin-bottom:6px;
+}
+.sec-head h2{font-family:"Noto Serif KR",serif; font-size:23px; font-weight:700; margin:0; letter-spacing:-.01em}
+.sec-head .who{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.1em;
+  text-transform:uppercase; padding:2px 8px; border-radius:3px;
+}
+.who.you{color:var(--you); background:var(--you-soft); border:1px solid color-mix(in srgb,var(--you) 32%,transparent)}
+.who.me{color:var(--me); background:var(--me-soft); border:1px solid color-mix(in srgb,var(--me) 32%,transparent)}
+.sec-head .qty{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--muted)}
+.sec-note{margin:12px 0 16px; font-size:14px; color:var(--ink-2); max-width:70ch}
+
+h3.tier{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--muted); margin:26px 0 9px; font-weight:500;
+}
+h3.tier:first-of-type{margin-top:18px}
+
+/* ── 할 일 ── */
+ul.tasks{list-style:none; margin:0; padding:0; display:grid; gap:7px}
+.task{
+  display:grid; grid-template-columns:22px 1fr; gap:11px; align-items:start;
+  background:var(--surface); border:1px solid var(--edge); border-left:3px solid var(--edge-strong);
+  border-radius:3px; padding:12px 15px;
+}
+.task.you{border-left-color:var(--you)}
+.task.me{border-left-color:var(--me)}
+.cb{width:16px; height:16px; margin:4px 0 0; accent-color:var(--you); cursor:pointer}
+.task.me .cb{accent-color:var(--me)}
+.cb:focus-visible{outline:2px solid var(--you); outline-offset:2px}
+.body{display:grid; gap:3px; cursor:pointer; min-width:0}
+.t{font-weight:600; font-size:15px; line-height:1.45}
+.bl{
+  font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.08em;
+  color:var(--alert); background:var(--alert-soft); border-radius:3px;
+  padding:1px 6px; margin-left:8px; vertical-align:1px;
+  border:1px solid color-mix(in srgb,var(--alert) 30%,transparent);
+}
+.meta{display:flex; gap:7px; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--muted)}
+.meta .ph{
+  color:var(--ink-2); border:1px solid var(--edge); border-radius:2px; padding:0 5px;
+}
+.d{font-size:13.5px; line-height:1.68; color:var(--ink-2)}
+.task.checked{opacity:.5}
+.task.checked .t{text-decoration:line-through; text-decoration-color:var(--muted)}
+
+code{
+  font-family:"IBM Plex Mono",monospace; font-size:.88em;
+  background:var(--surface-2); border:1px solid var(--edge);
+  padding:1px 5px; border-radius:3px;
+}
+a{color:var(--you)}
+
+/* ── 같이 / 미결정 ── */
+.both{display:grid; gap:10px}
+.both > div{
+  background:var(--surface-2); border:1px solid var(--edge); border-radius:3px; padding:14px 16px;
+}
+.both h3{font-family:"Noto Serif KR",serif; font-size:15.5px; margin:0 0 5px}
+.both p{margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.68}
+
+.tw{overflow-x:auto; border:1px solid var(--edge); border-radius:3px}
+table{border-collapse:collapse; width:100%; min-width:520px; font-size:13.5px}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--edge); vertical-align:top}
+thead th{
+  background:var(--surface-2); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  font-family:"IBM Plex Mono",monospace; font-weight:600;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody td:first-child{font-weight:600; white-space:nowrap}
+td .blocks{color:var(--alert); font-weight:600}
+td .free{color:var(--muted)}
+
+.foot{margin-top:60px; padding-top:20px; border-top:1px solid var(--edge); font-size:13px; color:var(--muted); max-width:74ch}
+.foot p{margin:0 0 8px}
+</style>
+
+<div class="wrap">
+<header class="page">
+  <p class="eyebrow">Sword_01 &middot; 2026-08-25 기준</p>
+  <h1>남은 일과 누가 하는가</h1>
+  <p class="lede">로직 다섯 단계 중 넷이 끝났고 그림 95장이 다 들어왔다.
+  <b>다음은 C단계 메인 UI고, 막는 것이 없다.</b> 아래는 남은 것 전부를
+  «당신 손이 필요한 것»과 «내가 할 수 있는 것»으로 갈라 놓은 것이다.</p>
+  <div class="phases">
+    <div class="ph-cell done"><span class="l">A</span><span class="n">강화</span><span class="s">판정 · 연속 강화 · 광고 버프</span></div>
+    <div class="ph-cell done"><span class="l">B</span><span class="n">주문서</span><span class="s">터치 · 방치 · 오프라인</span></div>
+    <div class="ph-cell now"><span class="l">C</span><span class="n">메인 UI</span><span class="s">다음 차례. 막는 것 없음</span></div>
+    <div class="ph-cell done"><span class="l">D</span><span class="n">전투</span><span class="s">순차 등장 · 검 파괴</span></div>
+    <div class="ph-cell done"><span class="l">E</span><span class="n">저장</span><span class="s">암호화 · 오프라인 시간</span></div>
+    <div class="ph-cell wait"><span class="l">F</span><span class="n">랭킹</span><span class="s">Unity Cloud ID 두 개</span></div>
+    <div class="ph-cell wait"><span class="l">G</span><span class="n">광고</span><span class="s">Unity Ads ID 세 개</span></div>
+    <div class="ph-cell later"><span class="l">H</span><span class="n">밸런싱</span><span class="s">C가 붙은 뒤</span></div>
+    <div class="ph-cell wait"><span class="l">I</span><span class="n">출시</span><span class="s">키스토어 · Play Console</span></div>
+  </div>
+</header>
+<div class="progress">
+  <span class="count"><b id="done">0</b> / <span id="total">0</span> 완료</span>
+  <div class="bar"><span id="fill"></span></div>
+  <button class="reset" id="reset" type="button">전체 해제</button>
+</div>
+<div class="next">
+  <h2>지금 이 순간의 다음 한 걸음</h2>
+  <p>C단계는 <b>당신을 기다리지 않는다.</b> 나는 오늘 바로 화면을 세우기 시작할 수 있고,
+  그동안 당신은 검 10장의 투명 문제만 손보면 된다. 나머지는 순서가 와서 하면 된다.</p>
+  <div class="pair">
+    <div class="yours">
+      <h3>당신이 먼저 할 것</h3>
+      <ul>
+        <li><b>검 10장 투명 처리</b> &mdash; 안 하면 화면에 격자 상자가 뜬다</li>
+        <li>웹판 만져 보고 이상한 곳 알려주기</li>
+        <li>작업 넘길 때 에디터 닫기</li>
+      </ul>
+    </div>
+    <div class="mine">
+      <h3>내가 먼저 할 것</h3>
+      <ul>
+        <li><b>메인 UI 전체</b> &mdash; 웹판 배치를 Unity로</li>
+        <li>Safe Area · 입력 충돌 · 숫자 축약</li>
+        <li>디버그 APK 뽑아서 넘기기</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<section>
+  <div class="sec-head"><h2>당신 몫</h2><span class="who you">당신 손</span>
+    <span class="qty">15건</span></div>
+  <p class="sec-note">내가 대신 못 하는 것들이다 &mdash; <b>그림</b>(직접 만들기로 했다),
+  <b>외부 계정</b>(당신 이름으로 발급된다), <b>비밀번호</b>(내가 보면 안 된다),
+  <b>«재미있는가»의 판단</b>(굴려 본 사람만 안다).</p>
+
+  <h3 class="tier">지금 &mdash; C단계와 함께</h3>
+  <ul class="tasks">
+      <li class="task you" data-id="u-sword">
+        <input type="checkbox" id="u-sword" class="cb">
+        <label for="u-sword" class="body">
+          <span class="t">검 10장 투명 처리<span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">C</span><span class="sz">그림 10장</span></span>
+          <span class="d"><b>지금 상태로 넣으면 검 뒤에 회색 격자 상자가 뜬다.</b> 10장 전부 알파가 255이고 투명 표시용 체크무늬가 실제 픽셀로 구워져 있다. 오류는 안 나고 그냥 그렇게 보인다. 원본 레이어에서 배경을 빼고 다시 내보내는 편이 깨끗하다 &mdash; 나중에 지우면 가장자리에 옅은 테두리가 남는다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-icon">
+        <input type="checkbox" id="u-icon" class="cb">
+        <label for="u-icon" class="body">
+          <span class="t">아이콘 3개</span>
+          <span class="meta"><span class="ph">C</span><span class="sz">128&times;128 하나 · 64&times;64 둘</span></span>
+          <span class="d"><code>Scroll</code> 128&times;128 (주문서) · <code>Timer</code> 64&times;64 · <code>Fail</code> 64&times;64. 없어도 화면은 서지만 그 자리가 빈다. 이름은 <code>UiSprites.cs</code>에 이미 적혀 있다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-font">
+        <input type="checkbox" id="u-font" class="cb">
+        <label for="u-font" class="body">
+          <span class="t">한글 폰트 1종</span>
+          <span class="meta"><span class="ph">C</span><span class="sz">TTF / OTF</span></span>
+          <span class="d"><b>상업 이용이 되는지 라이선스를 꼭 확인할 것.</b> 눈누·구글폰트에 무료 상업용이 많다. 파일만 주면 TMP SDF 아틀라스로 굽고 적용하는 것은 내가 한다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-review">
+        <input type="checkbox" id="u-review" class="cb">
+        <label for="u-review" class="body">
+          <span class="t">웹판 만져 보고 알려주기</span>
+          <span class="meta"><span class="ph">C</span><span class="sz">10분</span></span>
+          <span class="d">배치 &middot; 크기 &middot; 색 &middot; 손가락이 닿는 위치. 이상한 곳을 <b>«무엇이 어떻게 보이면 이상한지»</b>로 적어 주면 그대로 고친다. 이게 Unity 화면의 시안이라 지금 고치는 게 제일 싸다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-editor">
+        <input type="checkbox" id="u-editor" class="cb">
+        <label for="u-editor" class="body">
+          <span class="t">작업 넘길 때 에디터 닫기</span>
+          <span class="meta"><span class="ph">전 단계</span><span class="sz">매번</span></span>
+          <span class="d">프로젝트 잠금이 하나뿐이라 에디터가 열려 있으면 배치가 전부 실패한다 &mdash; 빌드도, 테스트도, 설정 변경도. «닫았다»고만 해 주면 바로 돈다.</span>
+        </label>
+      </li>
+  </ul>
+
+  <h3 class="tier">곧 &mdash; F · G단계를 열려면</h3>
+  <ul class="tasks">
+      <li class="task you" data-id="u-cloud">
+        <input type="checkbox" id="u-cloud" class="cb">
+        <label for="u-cloud" class="body">
+          <span class="t">Unity Cloud 프로젝트 ID · 리더보드 ID<span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">F</span><span class="sz">발급 15분</span></span>
+          <span class="d"><a href="https://cloud.unity.com">cloud.unity.com</a>에서 프로젝트를 만들고 Leaderboards를 켠다. <b>프로젝트 ID</b>와 <b>리더보드 ID</b> 두 문자열만 주면 된다. 무료 구간으로 충분하다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-recover">
+        <input type="checkbox" id="u-recover" class="cb">
+        <label for="u-recover" class="body">
+          <span class="t">계정 복구 수단 정하기<span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">F</span><span class="sz">결정</span></span>
+          <span class="d">기기를 바꾸면 기록을 어떻게 살릴 것인가. 기획명세 §9에 <b>미정</b>으로 남아 있고 이게 F단계를 막는다. 고를 만한 것 &mdash; ① 구글 로그인 ② 복구 코드 발급 ③ 복구 없음(기기 바뀌면 초기화). <b>③도 선택지다</b> &mdash; 방치형에선 흔하다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-ads">
+        <input type="checkbox" id="u-ads" class="cb">
+        <label for="u-ads" class="body">
+          <span class="t">Unity Ads 게임 ID · 배치 ID 2개<span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">G</span><span class="sz">발급 15분</span></span>
+          <span class="d">리워드 광고 2종 &mdash; 하락률 감소용, 주문서 2배용. Unity Dashboard의 Monetization에서 만든다. <b>게임 ID</b> 하나와 <b>배치 ID</b> 둘.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-sfx">
+        <input type="checkbox" id="u-sfx" class="cb">
+        <label for="u-sfx" class="body">
+          <span class="t">사운드 5종</span>
+          <span class="meta"><span class="ph">C~D</span><span class="sz">0.2~2초 × 5</span></span>
+          <span class="d">강화 성공 / 강화 실패 / 타격 / 스테이지 클리어 / 검 파괴. OGG로 주면 된다. <b>이름 규칙이 아직 없다</b> &mdash; UI처럼 정하면 점검기가 검사하게 만들겠다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-fx">
+        <input type="checkbox" id="u-fx" class="cb">
+        <label for="u-fx" class="body">
+          <span class="t">이펙트 6종</span>
+          <span class="meta"><span class="ph">C~D</span><span class="sz">스프라이트 시트</span></span>
+          <span class="d">강화 성공 10프레임 / 유지 8 / 하락 8 / 타격 6 / 검 파괴 16 / 주문서 획득 6. 가로로 이어 붙인 시트 한 장씩. 없으면 그냥 연출 없이 돈다.</span>
+        </label>
+      </li>
+  </ul>
+
+  <h3 class="tier">출시 전에</h3>
+  <ul class="tasks">
+      <li class="task you" data-id="u-keystore">
+        <input type="checkbox" id="u-keystore" class="cb">
+        <label for="u-keystore" class="body">
+          <span class="t">키스토어 만들고 <b>잃어버리지 않기</b><span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">I</span><span class="sz">10분</span></span>
+          <span class="d">안드로이드 앱 서명 키다. <b>잃어버리면 그 앱을 다시는 갱신할 수 없다</b> &mdash; 새 패키지명으로 새 앱을 올려야 하고 기존 설치자는 따라오지 못한다. 만드는 절차는 알려주겠지만 <b>비밀번호는 내가 보면 안 되니 직접 넣어야 한다.</b></span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-console">
+        <input type="checkbox" id="u-console" class="cb">
+        <label for="u-console" class="body">
+          <span class="t">Play Console 개발자 계정<span class="bl">막힘</span></span>
+          <span class="meta"><span class="ph">I</span><span class="sz">등록비 25달러 1회</span></span>
+          <span class="d">구글 계정으로 가입하고 신원 확인을 거친다. 확인에 며칠 걸릴 수 있으니 <b>출시 직전이 아니라 미리 해 두는 편이 낫다.</b></span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-store">
+        <input type="checkbox" id="u-store" class="cb">
+        <label for="u-store" class="body">
+          <span class="t">스토어 그림 3종</span>
+          <span class="meta"><span class="ph">I</span><span class="sz">512&times;512 · 432&times;432 · 1024&times;500</span></span>
+          <span class="d">앱 아이콘 512&times;512 · 적응형 아이콘 전경 432&times;432(안전 영역은 중앙 66%) · 피처 그래픽 1024&times;500. 피처 그래픽은 <b>필수</b>다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-privacy">
+        <input type="checkbox" id="u-privacy" class="cb">
+        <label for="u-privacy" class="body">
+          <span class="t">개인정보처리방침 URL</span>
+          <span class="meta"><span class="ph">I</span><span class="sz">링크 하나</span></span>
+          <span class="d">광고를 붙이면 필요하다. 공개된 주소면 되고 블로그 글이나 GitHub Pages도 된다.</span>
+        </label>
+      </li>
+      <li class="task you" data-id="u-listing">
+        <input type="checkbox" id="u-listing" class="cb">
+        <label for="u-listing" class="body">
+          <span class="t">스토어 문구와 스크린샷</span>
+          <span class="meta"><span class="ph">I</span><span class="sz">글 + 그림</span></span>
+          <span class="d">앱 이름 · 짧은 설명 · 전체 설명 · 스크린샷 최소 2장. 스크린샷은 실제 화면이라 <b>C단계가 끝난 뒤</b>에 찍는다. 문구 초안은 내가 써 줄 수 있다.</span>
+        </label>
+      </li>
+  </ul>
+</section>
+<section>
+  <div class="sec-head"><h2>내 몫</h2><span class="who me">내 손</span>
+    <span class="qty">15건</span></div>
+  <p class="sec-note">코드 · 씬 · 빌드 · 문서. <b>에디터가 닫혀 있으면</b> 컴파일도 테스트도
+  APK 빌드도 에디터를 띄우지 않고 배치로 돈다.</p>
+
+  <h3 class="tier">지금 바로 &mdash; 막는 것 없음</h3>
+  <ul class="tasks">
+      <li class="task me" data-id="m-ui">
+        <input type="checkbox" id="m-ui" class="cb">
+        <label for="m-ui" class="body">
+          <span class="t">C단계 메인 UI 전체</span>
+          <span class="meta"><span class="ph">C</span><span class="sz">가장 큰 덩어리</span></span>
+          <span class="d">상단바 · 무대 · 강화 패널 · 도전 버튼 · 팝업. 웹판의 배치를 그대로 옮긴다. <b>씬과 프리팹은 손으로 만들지 않고 <code>[MenuItem]</code> 빌더 스크립트로 생성한다</b> &mdash; <code>.unity</code>는 git 병합이 안 되지만 빌더 스크립트는 병합도 diff도 된다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-safe">
+        <input type="checkbox" id="m-safe" class="cb">
+        <label for="m-safe" class="body">
+          <span class="t">1080&times;1920 세로 고정 · Safe Area</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d">Canvas Scaler Match 0.5, 노치와 둥근 모서리를 피하는 Safe Area를 전 화면에 적용.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-input">
+        <input type="checkbox" id="m-input" class="cb">
+        <label for="m-input" class="body">
+          <span class="t">입력 충돌 정리</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d">배경 터치(주문서 획득)와 강화 버튼 길게 누르기가 서로 먹지 않게. 초기에 정리하지 않으면 나중에 화면마다 손봐야 한다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-abbrev">
+        <input type="checkbox" id="m-abbrev" class="cb">
+        <label for="m-abbrev" class="body">
+          <span class="t">숫자 축약 표기</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d">K / M / B / T 다음은 aa, ab, ac … 수치가 <code>double</code>/<code>long</code>이라 금방 자릿수가 넘친다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-pause">
+        <input type="checkbox" id="m-pause" class="cb">
+        <label for="m-pause" class="body">
+          <span class="t"><code>OnApplicationPause</code> 저장 연결</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d">안드로이드는 <code>OnApplicationQuit</code> 없이 죽는 일이 흔하다. 여기서 저장을 안 부르면 <b>진행이 통째로 날아간다.</b></span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-fxsplit">
+        <input type="checkbox" id="m-fxsplit" class="cb">
+        <label for="m-fxsplit" class="body">
+          <span class="t">연출과 타격 횟수 분리</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d"><code>BattleTick.Attacks</code>는 한 프레임에 여러 대일 수 있다. 이펙트·사운드는 <b>프레임당 1회만</b> 재생해야 한다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-apk">
+        <input type="checkbox" id="m-apk" class="cb">
+        <label for="m-apk" class="body">
+          <span class="t">디버그 APK 뽑기</span>
+          <span class="meta"><span class="ph">C</span></span>
+          <span class="d">SDK·NDK·OpenJDK가 이미 깔려 있어 에디터 없이 빌드된다. 실제 기기에서 확인할 것이 생기면 언제든 뽑아 주겠다.</span>
+        </label>
+      </li>
+  </ul>
+
+  <h3 class="tier">당신 것을 받으면 바로</h3>
+  <ul class="tasks">
+      <li class="task me" data-id="m-font">
+        <input type="checkbox" id="m-font" class="cb">
+        <label for="m-font" class="body">
+          <span class="t">폰트 → TMP SDF 변환·적용</span>
+          <span class="meta"><span class="ph">C</span><span class="sz">u-font</span></span>
+          <span class="d">Dynamic SDF · 아틀라스 1024&times;1024. 한글은 글자 수가 많아 Dynamic이 맞다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-rank">
+        <input type="checkbox" id="m-rank" class="cb">
+        <label for="m-rank" class="body">
+          <span class="t">F 랭킹 붙이기</span>
+          <span class="meta"><span class="ph">F</span><span class="sz">u-cloud · u-recover</span></span>
+          <span class="d">Cloud Save / Leaderboards 연동. score 하나만 올리고 <b>동점은 같은 순위</b>, 아이디 중복은 허용. 랭킹 등록을 취소해도 초기화는 진행된다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-ads">
+        <input type="checkbox" id="m-ads" class="cb">
+        <label for="m-ads" class="body">
+          <span class="t">G 광고 붙이기</span>
+          <span class="meta"><span class="ph">G</span><span class="sz">u-ads</span></span>
+          <span class="d">리워드 2종. 하락률 &minus;500(만분율) 버프와 주문서 &times;2 버프. 로드 실패 시 토스트로 알리고 조용히 넘어가게.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-sound">
+        <input type="checkbox" id="m-sound" class="cb">
+        <label for="m-sound" class="body">
+          <span class="t">사운드·이펙트 붙이기</span>
+          <span class="meta"><span class="ph">C~D</span><span class="sz">u-sfx · u-fx</span></span>
+          <span class="d">재생 간격 제한 포함 &mdash; 타격음이 초당 5회를 넘지 않게.</span>
+        </label>
+      </li>
+  </ul>
+
+  <h3 class="tier">나중에</h3>
+  <ul class="tasks">
+      <li class="task me" data-id="m-balance">
+        <input type="checkbox" id="m-balance" class="cb">
+        <label for="m-balance" class="body">
+          <span class="t">H 밸런싱</span>
+          <span class="meta"><span class="ph">H</span></span>
+          <span class="d"><b>지금 CSV 수치는 전부 가데이터다.</b> 스테이지 난이도가 500행 내내 같고, 몬스터 체력 배율이 만분율 기준 <code>1</code>(=0.01%)이라 무엇이든 한 방에 죽고, 오프라인 12시간 보상이 한 게임을 끝내 버린다. 수치 조정안을 만들어 오겠다 &mdash; <b>판단은 플레이 감각이 있는 쪽이 해야 한다.</b> 밸런스 변경은 반드시 별도 커밋.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-tests">
+        <input type="checkbox" id="m-tests" class="cb">
+        <label for="m-tests" class="body">
+          <span class="t">UI 회귀 테스트 추가</span>
+          <span class="meta"><span class="ph">H</span></span>
+          <span class="d">지금 106개는 전부 로직 테스트다. 화면이 붙으면 그 경계도 잠글 것이 생긴다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-release">
+        <input type="checkbox" id="m-release" class="cb">
+        <label for="m-release" class="body">
+          <span class="t">릴리스 빌드 설정</span>
+          <span class="meta"><span class="ph">I</span><span class="sz">u-keystore</span></span>
+          <span class="d">IL2CPP · ARM64 · 코드 축소. AAB로 뽑는다.</span>
+        </label>
+      </li>
+      <li class="task me" data-id="m-docs">
+        <input type="checkbox" id="m-docs" class="cb">
+        <label for="m-docs" class="body">
+          <span class="t">문서 유지</span>
+          <span class="meta"><span class="ph">전 단계</span></span>
+          <span class="d">결정이 나면 <code>docs/decisions.md</code>에 이유를 남기고 <code>CLAUDE.md</code>의 미결정에서 지운다. 이게 이 프로젝트의 원래 문제였다.</span>
+        </label>
+      </li>
+  </ul>
+</section>
+<section>
+  <div class="sec-head"><h2>둘이 같이</h2><span class="qty">왕복이 생기는 지점</span></div>
+  <p class="sec-note">C단계부터는 왕복이 생긴다. 미리 규칙을 정해 두면 짧아진다.</p>
+  <div class="both">
+    <div><h3>화면 확인은 항목으로 주고받는다</h3><p>나는 APK를 뽑을 수 있어도 <b>화면이 어떻게 보이는지는 모른다.</b> 그래서 «봐 주세요»가 아니라 <b>«무엇을 눌러서 무엇이 보이면 통과»</b>로 넘기겠다. 그대로 짚어 주면 왕복이 짧아진다.</p></div>
+    <div><h3>밸런싱은 내가 안을 내고 당신이 고른다</h3><p>수치는 내가 계산해서 표로 만들 수 있지만, «재미있는가»는 굴려 본 사람만 안다. 몇 가지 안을 만들어 갈 테니 골라 주면 된다.</p></div>
+    <div><h3>리소스 제작은 전부 당신 몫이다</h3><p>이름 바꾸기·크기 맞추기 같은 기계적인 일까지 직접 하기로 했다(2026-08-24 확인). 대신 <b>무엇이 몇 장 필요한지, 어디에 어떤 이름으로 넣는지</b>는 내가 항상 정리해 두겠다.</p></div>
+  </div>
+</section>
+<section>
+  <div class="sec-head"><h2>아직 안 정한 것</h2><span class="qty">3건</span></div>
+  <p class="sec-note">결정이 나면 <code>docs/decisions.md</code>에 이유를 남기고
+  <code>CLAUDE.md</code>의 미결정에서 지운다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>무엇</th><th>막는가</th><th>지금 상태</th></tr></thead>
+    <tbody>
+      <tr><td>계정 복구 수단</td><td><span class="blocks">F단계를 막는다</span></td><td>기획명세 §9에 미정. 위 «당신 몫 &mdash; 곧» 참고</td></tr>
+      <tr><td>사운드 파일 이름 규칙</td><td><span class="free">안 막는다</span></td><td>UI는 2026-08-25에 정해졌다. 사운드만 남았다</td></tr>
+      <tr><td>광고 버프 수치를 CSV로 옮길지</td><td><span class="free">안 막는다</span></td><td>하락률 &minus;500, 주문서 &times;2, 연속 강화 간격 0.1초가 지금은 코드 상수다. <b>값이 흔들리기 시작하면</b> <code>Base.csv</code>로 옮긴다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer class="foot">
+  <p>체크는 이 브라우저에만 저장된다 &mdash; 다른 기기에서 열면 비어 있다.</p>
+  <p>리소스가 몇 장 필요한지는 <code>검키우기_리소스목록.html</code>,
+  규약과 계산식은 <code>CLAUDE.md</code>,
+  결정과 그 이유는 <code>docs/decisions.md</code>에 있다.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = "sword01-tasks-v1";
+  var boxes = [].slice.call(document.querySelectorAll(".cb"));
+  var doneEl = document.getElementById("done");
+  var totalEl = document.getElementById("total");
+  var fill = document.getElementById("fill");
+
+  totalEl.textContent = boxes.length;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var state = load();
+
+  function paint() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      var li = b.closest(".task");
+      li.classList.toggle("checked", b.checked);
+      if (b.checked) n++;
+    });
+    doneEl.textContent = n;
+    fill.style.width = boxes.length ? (n / boxes.length * 100) + "%" : "0";
+  }
+
+  boxes.forEach(function (b) {
+    if (state[b.id]) b.checked = true;
+    b.addEventListener("change", function () {
+      if (b.checked) state[b.id] = 1; else delete state[b.id];
+      save(state); paint();
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    state = {}; save(state); paint();
+  });
+
+  paint();
+})();
+</script>
