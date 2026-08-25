@@ -19,7 +19,8 @@ namespace Sword.Data
         public long Def;  // 기준 방어력. 마찬가지
     }
 
-    /// <summary>Monster.csv — 몬스터 원형 11종. Index 5000번대.</summary>
+    /// <summary>Monster.csv — 몬스터 원형 30종. 100스테이지 구간마다 6종(일반 5 + 보스 1).
+    /// Index 는 5000 + 구간 + 슬롯 — 예: 201~300스테이지의 첫 일반몹은 5300.</summary>
     public sealed class MonsterTable
     {
         readonly Dictionary<int, MonsterRow> _byIndex;

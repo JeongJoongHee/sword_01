@@ -34,8 +34,8 @@ namespace Sword.Tests
                 Limit = limit,
                 Normals = new StageSlot[StageRow.NormalSlotCount],
             };
-            row.Normals[0] = new StageSlot(5000, ToughHpRate, 0);
-            row.Boss = new StageSlot(5010, ToughHpRate, 0);
+            row.Normals[0] = new StageSlot(5100, ToughHpRate, 0);
+            row.Boss = new StageSlot(5105, ToughHpRate, 0);
             return row;
         }
 
@@ -226,7 +226,7 @@ namespace Sword.Tests
         public void 방어력이_공격력보다_높아도_최소_1은_들어간다()
         {
             var row = Tough();
-            row.Normals[0] = new StageSlot(5000, ToughHpRate, Formula.Myriad * 9999);
+            row.Normals[0] = new StageSlot(5100, ToughHpRate, Formula.Myriad * 9999);
             var battle = new Battle(Fresh(), 7, row, ConstantRandom.AlwaysMisses);
 
             Assert.That(battle.Tick(1.0).Damage, Is.EqualTo(1.0).Within(1e-9));

@@ -17,7 +17,8 @@ namespace Sword.EditorTools
     public static class PlaceholderGenerator
     {
         const int BgWidth = 1280, BgHeight = 2160;
-        const int MonsterSize = 512, BossSize = 768;
+        // 실제로 들어온 몬스터 그림은 보스도 512² 다 (2026-08-25). 임시본도 같은 크기로 맞춘다.
+        const int MonsterSize = 512, BossSize = 512;
         const int SwordWidth = 512, SwordHeight = 1024;
 
         [MenuItem("검 키우기/임시 리소스 생성 (없는 것만)")]

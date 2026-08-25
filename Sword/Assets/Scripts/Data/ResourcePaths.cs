@@ -23,7 +23,7 @@
         /// <param name="bgImg">Stage.csv 의 Bg_img 값. 예: "Bg_1"</param>
         public static string Background(string bgImg) => BgFolder + bgImg;
 
-        /// <param name="image">Monster.csv 의 Monster_Image 값. 예: "Orc_02"</param>
+        /// <param name="image">Monster.csv 의 Monster_Image 값. 예: "Mon_300_01"</param>
         public static string Monster(string image) => MonsterFolder + image;
 
         /// <param name="image">Sword_Image.csv 의 Image 값. 예: "Sword_01"</param>
