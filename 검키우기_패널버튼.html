@@ -1,0 +1,387 @@
+<title>패널과 버튼 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* 시험대와 같은 대장간 톤으로 못박는다. 게임 UI 견본이 들어가는 문서라
+   호스트 테마를 따라가면 견본의 명암이 뒤집힌다. 전부 여기서 칠한다. */
+:root{
+  --ash:#14100e; --soot:#1c1715; --soot-2:#241d1a;
+  --iron:#332a25; --iron-lit:#453931;
+  --ember:#e2622a; --gold:#d9a441; --gold-hi:#e6bc63;
+  --blade:#b9c7d0; --blade-dim:#7c8b96;
+  --paper:#ede4d6; --muted:#8a7c72;
+  --jade:#58a97f; --blood:#c8452f;
+  --r:3px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ash); color:var(--blade);
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif; font-size:15px; line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px; margin:0 auto; padding:clamp(30px,5vw,60px) clamp(18px,4vw,34px) 90px}
+
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ember); margin:0 0 15px;
+}
+h1{
+  font-family:"Noto Serif KR",serif; font-weight:900; color:var(--paper);
+  font-size:clamp(32px,5.6vw,50px); line-height:1.12; letter-spacing:-.03em;
+  margin:0 0 18px; text-wrap:balance;
+}
+.lede{margin:0; max-width:60ch; color:var(--blade-dim); font-size:16.5px}
+.lede b{color:var(--blade); font-weight:600}
+.rule{height:1px; background:var(--iron); margin:34px 0 0}
+
+h2{
+  font-family:"Noto Serif KR",serif; font-weight:700; color:var(--paper);
+  font-size:24px; letter-spacing:-.01em; margin:52px 0 6px; line-height:1.3;
+}
+h2 .n{
+  font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:400;
+  color:var(--ember); letter-spacing:.1em; display:block; margin-bottom:7px;
+}
+h3{font-family:"Noto Serif KR",serif; font-weight:700; color:var(--paper); font-size:16px; margin:26px 0 7px}
+p{margin:0 0 13px; max-width:66ch}
+p.tight{margin-bottom:7px}
+b{color:var(--blade); font-weight:600}
+code{
+  font-family:"IBM Plex Mono",monospace; font-size:12.5px;
+  background:var(--soot-2); border:1px solid var(--iron);
+  padding:1px 5px; border-radius:2px; color:var(--gold);
+}
+
+/* ── 실험대 ── */
+.lab{
+  background:var(--soot); border:1px solid var(--iron); border-radius:var(--r);
+  padding:20px; margin:22px 0 8px;
+}
+.lab-head{
+  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  padding-bottom:13px; margin-bottom:17px; border-bottom:1px solid var(--iron);
+}
+.lab-head h3{margin:0; font-size:15px}
+.lab-head .hint{
+  margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--muted);
+}
+.sliders{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px}
+.sl{display:grid; gap:5px}
+.sl label{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between;
+}
+.sl label b{color:var(--gold); font-weight:500; font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--ember); background:transparent; cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--ember); outline-offset:3px}
+
+.compare{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media(max-width:640px){.compare{grid-template-columns:1fr}}
+.side{display:flex; flex-direction:column; gap:9px; min-width:0}
+.side-label{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; display:flex; align-items:center; gap:7px;
+}
+.side-label .dot{width:7px; height:7px; border-radius:50%; flex:none}
+.bad .dot{background:var(--blood)} .bad{color:var(--blood)}
+.good .dot{background:var(--jade)} .good{color:var(--jade)}
+.stage{
+  background:
+    repeating-conic-gradient(from 0deg, #1a1613 0% 25%, #201a17 0% 50%) 0 0/16px 16px;
+  border:1px solid var(--iron); border-radius:2px;
+  padding:16px; display:grid; place-items:center; min-height:172px; overflow:auto;
+}
+.demo{
+  image-rendering:pixelated;
+  display:grid; place-items:center;
+  font-family:"Noto Serif KR",serif; font-weight:700; font-size:14px;
+  color:var(--paper); text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.demo.naive{background-repeat:no-repeat; background-size:100% 100%}
+.demo.nine{border-style:solid; border-color:transparent}
+.demo.btn-face{color:var(--ash); text-shadow:none}
+
+/* ── 표 ── */
+.tw{overflow-x:auto; margin:18px 0 6px; border:1px solid var(--iron); border-radius:var(--r)}
+table{border-collapse:collapse; width:100%; min-width:560px; font-size:13.5px}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--iron); vertical-align:top}
+thead th{
+  background:var(--soot-2); color:var(--paper); font-weight:600; font-size:11.5px;
+  letter-spacing:.08em; text-transform:uppercase; font-family:"IBM Plex Mono",monospace;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.012)}
+td.num{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; color:var(--gold); white-space:nowrap}
+.pick{color:var(--jade); font-weight:600}
+
+/* ── 강조 상자 ── */
+.box{
+  border:1px solid var(--iron); border-left:3px solid var(--ember);
+  background:var(--soot); border-radius:var(--r);
+  padding:15px 17px; margin:20px 0; max-width:70ch;
+}
+.box.calm{border-left-color:var(--gold)}
+.box p:last-child{margin-bottom:0}
+.box .tag{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ember); display:block; margin-bottom:6px;
+}
+.box.calm .tag{color:var(--gold)}
+
+ul{margin:0 0 13px; padding-left:19px; max-width:66ch}
+li{margin-bottom:6px}
+li::marker{color:var(--iron-lit)}
+
+.steps{counter-reset:s; list-style:none; padding:0; margin:16px 0; max-width:68ch}
+.steps li{
+  counter-increment:s; position:relative; padding-left:36px; margin-bottom:13px;
+}
+.steps li::before{
+  content:counter(s); position:absolute; left:0; top:1px;
+  font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ember);
+  border:1px solid var(--iron-lit); border-radius:2px;
+  width:23px; height:23px; display:grid; place-items:center;
+}
+
+.foot{margin-top:60px; padding-top:20px; border-top:1px solid var(--iron); font-size:13px; color:var(--muted); max-width:70ch}
+</style>
+
+<div class="wrap">
+
+<p class="eyebrow">Sword_01 &middot; C단계 준비 &middot; 2026-08-25</p>
+<h1>패널과 버튼 만들기</h1>
+<p class="lede">배경이나 몬스터는 <b>한 장이 한 장으로 쓰인다.</b> 패널과 버튼은 다르다 &mdash;
+한 장이 화면의 <b>아무 크기로나 늘어나야</b> 하고, 그래서 그리는 방법도 넣는 방법도 다르다.
+막힌 지점이 여기다.</p>
+<div class="box calm" style="margin-top:26px">
+  <span class="tag">2026-08-25 결정 &mdash; 이 문서를 읽고 정한 것</span>
+  <p class="tight"><b>A. 시험대 그대로 간다.</b> 9-slice 는 흰색 만능 프레임 <code>Frame_b14</code> 한 장뿐이다 &mdash; 아래 05 참고</p>
+  <p class="tight"><b>9-slice 경계는 파일 이름이 정한다.</b> <code>_b14</code> 를 임포트가 읽어 넣는다 &mdash; 04 는 이제 자동이다</p>
+  <p><b>UI 이름 규칙은 폴더에 있던 방식으로.</b> <code>UiSprites.cs</code> 가 정본 &mdash; 06 참고</p>
+</div>
+
+<h2><span class="n">01 &middot; 원리</span>9-slice &mdash; 늘어나도 되는 곳만 늘린다</h2>
+<p>96&times;96 한 장을 그려 두고, 가장자리에서 안쪽으로 <b>경계선 네 개</b>(왼&middot;오&middot;위&middot;아래)를 긋는다.
+그러면 그림이 아홉 조각으로 나뉜다. 늘릴 때 규칙은 이렇다.</p>
+<ul>
+  <li><b>네 귀퉁이</b> &mdash; 절대 늘어나지 않는다. 원본 픽셀 그대로 박힌다</li>
+  <li><b>위&middot;아래 변</b> &mdash; 가로로만 늘어난다 &nbsp;/&nbsp; <b>좌&middot;우 변</b> &mdash; 세로로만</li>
+  <li><b>가운데</b> &mdash; 양쪽으로 늘어난다</li>
+</ul>
+<p>아래 슬라이더를 움직여 보라. 같은 96&times;96 파일인데 왼쪽은 그냥 늘렸고 오른쪽은 경계를 지정했다.
+<b>귀퉁이의 놋쇠 꺾쇠</b>를 보면 차이가 바로 보인다.</p>
+
+<div class="lab">
+  <div class="lab-head">
+    <h3>패널 &mdash; 96&times;96, 경계 24px</h3>
+    <span class="hint">원본 파일은 손톱만 하다</span>
+  </div>
+  <div class="sliders">
+    <div class="sl">
+      <label for="pw">가로 <b><span id="pwv">300</span> px</b></label>
+      <input type="range" id="pw" min="96" max="440" value="300">
+    </div>
+    <div class="sl">
+      <label for="ph">세로 <b><span id="phv">150</span> px</b></label>
+      <input type="range" id="ph" min="96" max="260" value="150">
+    </div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="side-label bad"><span class="dot"></span>그냥 늘림</span>
+      <div class="stage"><div class="demo naive" id="pnaive">스탯</div></div>
+    </div>
+    <div class="side">
+      <span class="side-label good"><span class="dot"></span>9-slice</span>
+      <div class="stage"><div class="demo nine" id="pnine">스탯</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="lab">
+  <div class="lab-head">
+    <h3>버튼 &mdash; 96&times;96, 경계 8px</h3>
+    <span class="hint">경계가 좁으면 늘어나는 몫이 커진다</span>
+  </div>
+  <div class="sliders">
+    <div class="sl">
+      <label for="bw">가로 <b><span id="bwv">260</span> px</b></label>
+      <input type="range" id="bw" min="96" max="440" value="260">
+    </div>
+    <div class="sl">
+      <label for="bh">세로 <b><span id="bhv">64</span> px</b></label>
+      <input type="range" id="bh" min="40" max="180" value="64">
+    </div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="side-label bad"><span class="dot"></span>그냥 늘림</span>
+      <div class="stage"><div class="demo naive btn-face" id="bnaive">강화</div></div>
+    </div>
+    <div class="side">
+      <span class="side-label good"><span class="dot"></span>9-slice</span>
+      <div class="stage"><div class="demo nine btn-face" id="bnine">강화</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="box calm">
+  <span class="tag">그리는 규칙 셋</span>
+  <p class="tight"><b>귀퉁이 장식은 경계 안쪽에 다 들어가야 한다.</b> 경계선을 넘어가면 늘어나면서 뭉개진다.</p>
+  <p class="tight"><b>변과 가운데는 평평하게.</b> 세로 그라데이션은 가로로 늘려도 안전하지만,
+  가로 방향 무늬는 늘리면 번진다.</p>
+  <p><b>경계는 넉넉히.</b> 모서리 둥글기보다 커야 한다. 둥글기 6px이면 경계는 8px 이상.</p>
+</div>
+
+<h2><span class="n">02 &middot; 수량</span>그런데 몇 장이나 필요한가</h2>
+<p><code>검키우기_리소스목록.html</code>은 9-slice를 <b>8종</b>으로 잡아 뒀다 &mdash;
+버튼 기본&middot;강조, 패널, 입력 필드, 토스트, HP 테두리&middot;채움, 버프 배지.
+그런데 <b>C단계에서 옮기기로 한 시험대 화면에는 그림으로 된 패널도 버튼도 하나도 없다.</b>
+전부 이렇게 돼 있다.</p>
+
+<div class="tw"><table>
+<thead><tr><th>시험대 요소</th><th>실제 구현</th><th>Unity에서 필요한 그림</th></tr></thead>
+<tbody>
+<tr><td>강화 버튼</td><td class="num">놋쇠 세로 그라데이션 + 1px 밝은 테 + 3px 라운드</td><td>9-slice 1장 (흰색으로 그려 색만 입힘)</td></tr>
+<tr><td>도전 버튼</td><td class="num">불씨색 그라데이션 + 1px 테 + 3px 라운드</td><td>위와 <b>같은 장</b>, 색만 다름</td></tr>
+<tr><td>스탯 줄 &middot; 카드 &middot; 팝업</td><td class="num">단색 + 1px 테 + 3px 라운드</td><td>위와 <b>같은 장</b></td></tr>
+<tr><td>HP 바</td><td class="num">8px 높이 트랙 + 채움, 라운드 2px</td><td>안 필요 (단색 사각형)</td></tr>
+<tr><td>주문서 아이콘</td><td class="num">인라인 SVG</td><td>PNG 1장</td></tr>
+</tbody>
+</table></div>
+
+<div class="box">
+  <span class="tag">이게 답이다</span>
+  <p>시험대를 그대로 옮기면 <b>9-slice는 8장이 아니라 한 장이면 된다.</b>
+  흰색으로 「1px 테두리 + 3px 라운드 + 속 채움」 한 장을 그려 두고,
+  Unity의 <code>Image.color</code>로 놋쇠&middot;불씨&middot;쇠색을 입히면 버튼도 패널도 카드도 전부 그 한 장이다.
+  <b>96&times;96도 필요 없다 &mdash; 32&times;32면 충분하다.</b></p>
+</div>
+
+<h2><span class="n">03 &middot; 선택</span>세 갈래 &mdash; 무엇을 고르든 진행은 된다</h2>
+<div class="tw"><table>
+<thead><tr><th>길</th><th>그려야 할 것</th><th>모습</th><th>나중에 바꾸기</th></tr></thead>
+<tbody>
+<tr>
+  <td><b class="pick">A. 시험대 그대로 &check;</b><br><span style="color:var(--muted);font-size:12.5px">단색 + 얇은 테</span></td>
+  <td class="num">9-slice <b>1장</b><br>32&times;32 흰색</td>
+  <td>이미 굴려 본 그 화면. 깔끔하고 글자가 잘 읽힌다</td>
+  <td>쉽다. 그 한 장만 갈면 전 화면이 바뀐다</td>
+</tr>
+<tr>
+  <td><b>B. 픽셀아트 판</b><br><span style="color:var(--muted);font-size:12.5px">위 견본 같은 것</span></td>
+  <td class="num">9-slice <b>3~4장</b><br>96&times;96</td>
+  <td>몬스터&middot;검과 톤이 맞는다. 게임다운 맛</td>
+  <td>보통. 장수만큼 다시 그린다</td>
+</tr>
+<tr>
+  <td><b>C. 일단 Unity 기본</b><br><span style="color:var(--muted);font-size:12.5px">내장 UISprite</span></td>
+  <td class="num"><b>0장</b></td>
+  <td>흔한 흰 라운드 버튼. 임시 티가 난다</td>
+  <td>쉽다. 화면 다 세운 뒤 교체</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>A로 정했다.</b> 이미 시험대에서 굴려 봐서 어떻게 보이는지 아는 화면이고, 그려야 할 것이 한 장뿐이며,
+나중에 B로 가고 싶어지면 그 한 장을 픽셀아트로 갈아 끼우면 된다.</p>
+
+<h2><span class="n">04 &middot; 절차</span>Unity에 넣을 때 하는 일</h2>
+<p>경계 지정은 <b>이제 자동이다.</b> 파일 이름 끝에 <code>_b</code> 와 숫자를 붙이면 임포트할 때 들어간다.</p>
+<ol class="steps">
+  <li>PNG 이름 끝에 경계값을 붙인다 &mdash; <code>Frame_b14.png</code>.
+      네 변이 다르면 <code>Toast_b8-20-8-6</code>(왼-위-오-아래)</li>
+  <li><code>Assets/Resources/Sprites/UI/</code> 에 넣는다.
+      최대 크기&middot;ASTC&middot;알파&middot;<b>경계</b>가 전부 자동으로 잡힌다</li>
+  <li>화면에 놓을 때 <code>Image</code> 컴포넌트의 <b>Image Type</b> 을 <code>Sliced</code> 로 바꾼다</li>
+</ol>
+
+<div class="box">
+  <span class="tag">3번은 여전히 손으로 해야 한다</span>
+  <p class="tight">경계는 <b>스프라이트에 붙는 값</b>이고 Sliced 는 <b>화면에 놓은 Image 컴포넌트의 값</b>이라
+  임포트가 손댈 수 없다. <b>이걸 빠뜨리면 경계를 넣어도 그냥 늘어난다</b> &mdash; 오류도 안 난다.
+  모서리가 이상하면 여기부터 볼 것.</p>
+  <p>경계가 그림보다 크면 임포트가 오류로 잡아 준다.
+  이 값은 <b>손으로 조정한 것보다 우선한다</b> &mdash; 바꾸려면 인스펙터가 아니라 파일 이름을 바꾼다.</p>
+</div>
+
+<h2><span class="n">05 &middot; 결과물</span>Frame_b14 &mdash; 590바이트짜리 한 장</h2>
+<p>64&times;64 &middot; 둥글기 10 &middot; 테두리 2 &middot; 경계 14. <b>흰색</b>이라
+<code>Image.color</code> 로 색을 입힌다. 속이 위 236 &rarr; 아래 184 그라데이션이고
+테두리만 255 라서, <b>색 하나만 넣으면 「위가 밝고 아래가 어두운 속 + 그보다 밝은 테두리」가 그대로 나온다.</b>
+시험대의 버튼과 같은 모습이다.</p>
+<div class="lab">
+  <div class="lab-head">
+    <h3>같은 한 장에 색만 바꾼 것</h3>
+    <span class="hint">위에서부터 놋쇠 &middot; 불씨 &middot; 스탯 줄 &middot; 긴 패널</span>
+  </div>
+  <div class="stage" style="min-height:0">
+    <img src="data:image/png;base64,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" alt="Frame_b14 에 네 가지 색을 입힌 모습"
+         style="image-rendering:pixelated; width:292px; max-width:100%">
+  </div>
+</div>
+<div class="box calm">
+  <span class="tag">언제 한 장을 더 만들게 되나</span>
+  <p>버튼과 패널은 「속 대비 테두리 밝기」 비율이 원래 다르다(버튼 1.1배, 패널 1.4배).
+  한 장으로는 한 비율만 나온다. 어두운 색에서는 티가 안 나서 지금은 문제가 아니지만,
+  <b>밝은 팝업이 생기면 그때 패널용 한 장을 더 만든다.</b></p>
+</div>
+
+<h2><span class="n">06 &middot; 이름</span>UI 파일 이름 규칙</h2>
+<p>테이블에서 이름을 읽어 오는 배경&middot;몬스터&middot;검과 달리 <b>UI는 CSV에 없다.</b>
+그래서 이름 규칙이 오래 미정이었고 점검기가 UI 폴더를 그냥 지나쳤다.
+<b>폴더에 이미 들어와 있던 방식으로 확정했다.</b></p>
+<div class="tw"><table>
+<thead><tr><th>무엇</th><th>이름</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td>스탯 아이콘</td><td class="num">Attack &middot; Cri_Rate &middot; Cri_Damage &middot; Attack_Speed</td>
+    <td><b>Enchant.csv 의 Stat 열 값과 글자 그대로 같다.</b> 어긋날 자리가 없다</td></tr>
+<tr><td>9-slice</td><td class="num">Frame_b14</td><td>경계값을 이름 뒤에 붙인다</td></tr>
+<tr><td>나머지</td><td class="num">Scroll &middot; Timer &middot; Fail &middot; Rank &middot; Close &middot; Check &middot; Logo &middot; Ad_Down &middot; Ad_X2</td>
+    <td>PascalCase 한 낱말</td></tr>
+</tbody>
+</table></div>
+<p>이름은 <code>Scripts/Data/UiSprites.cs</code> <b>한 곳</b>에 있다 &mdash; <code>ResourcePaths</code> 와 같은 방식이다.
+<code>Required</code>(화면을 세우는 데 필요) 와 <code>Later</code>(F 랭킹 &middot; G 광고 &middot; 인트로) 로 나뉘어 있고
+점검기는 <code>Required</code> 만 빠진 것으로 센다. 리소스목록의 옛 id(<code>ui-stat-atk</code> 등)는 폐기했다.</p>
+<div class="box">
+  <span class="tag">점검기가 지금 뭐라고 하나</span>
+  <p class="tight" style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.8;color:var(--blade-dim)">
+  UI &nbsp;&nbsp;&mdash; 5 / 8<br>
+  &nbsp;&nbsp;없음: Scroll, Timer, Fail<br>
+  &nbsp;&nbsp;나중에: Ad_Down, Ad_X2, Rank, Close, Check, Logo</p>
+  <p><b>C단계를 세우는 데 남은 그림은 아이콘 3개뿐이다.</b> 그것도 없이 시작해도 화면은 선다.</p>
+</div>
+
+<p class="foot">01 의 견본 패널&middot;버튼 두 장은 원리를 보여 주려고 만든 것이라 프로젝트에는 안 들어갔다.
+실제로 들어간 것은 05 의 <code>Frame_b14</code> 한 장이다.
+결정과 이유는 <code>docs/decisions.md</code> &sect;7 에 적어 뒀다.</p>
+
+</div>
+
+<script>
+(function(){
+  var PANEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABKUlEQVR42u3dsQnCQBiG4UwgFlYBO23ERqwsLZzEXZzEJQQXcQHXiFwRMcQ7U4Q7xad47Wy+BySm+avZdNKoXFX42K6WKlAH4LDbKGNvARbzWhkC8O0A9+uxuZzWze28j2bIbqmtwpZh08EA4QuxjJ1uyHYfAVo1g46H8vqrAQAAAAAAACQBDDf+YyqAXwGQVxEABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOMAACAAAAQAgMoBOOJTu6L09wAOudUu6QEwHgAAyg/gpHnhk+bhAH2rFsvY/cfMWGHLsKl/wl5FKAmgfPUAlL8ngMr1ADGBqbAzeoYmAAAAAElFTkSuQmCC", BUTTON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAB7klEQVR42u3TSVIUARBG4T6B4YKlR2CGZqbhJi68iyIogiNOKHoKFUdwVnDWE3gNzDbUoCNr/czFy4hvUf+yXlWr9ef6jh45EKd1+H5unzgQ79+X78v4P37/CQYoEuDH3UWBUoDvMYqTA9xZFKghwIJAKcC3GMXJAbYWBDJAtQBftzoC5QC3OwIZoFqALzGKkwPc6gjUEGBeoBTgc4zi5ACb8wIZoFqAT5tzAuUAN+cESgE+xiiOAcoFuDErUArwIUZxDFAuwPVZgVKA/RjFaQgwI1AOcG1GoBRgL0ZxDFAuwNVpgVKA9zGKY4ByATamBUoB3m1MCWSAagHeXpkSyAAGMEBPgDeXJwUygAEM0BPg9aVJgRoCTAhkgGoBXl2cEMgA9QK0BUoBXl5oC2QAAxigJ8CL822BGgKMC2SAagGer48LZIBqAXbXxwTKAdbGBDJAtQA7MYqTA5wbFcgA1QI8i1GcHGB1VCADVAvwdHVEoBzg7IhABqgW4EmM4uQAZ4YFMkC1AI9jFCcHWBkWKAV4tDIkkAHKBVgeEigFeBijOAYoF+D0oEApwHaM4higXIClQYFSgAdLAwIZoFyAUwMCpQD3YxSnIUC/QDnAyX6BUoB7MYqTAiwfPyaQAaoE6F73QbzW4evWEOfvi/8Frv8FqrtU/cMAAAAASUVORK5CYII=";
+
+  function bind(wId, hId, wOut, hOut, naiveId, nineId, uri, border){
+    var w = document.getElementById(wId), h = document.getElementById(hId);
+    var wv = document.getElementById(wOut), hv = document.getElementById(hOut);
+    var na = document.getElementById(naiveId), ni = document.getElementById(nineId);
+    na.style.backgroundImage = "url(" + uri + ")";
+    ni.style.borderImage = "url(" + uri + ") " + border + " fill / " + border + "px stretch";
+    ni.style.borderWidth = border + "px";
+    function draw(){
+      var W = +w.value, H = +h.value;
+      wv.textContent = W; hv.textContent = H;
+      na.style.width = ni.style.width = W + "px";
+      na.style.height = ni.style.height = H + "px";
+    }
+    w.addEventListener("input", draw);
+    h.addEventListener("input", draw);
+    draw();
+  }
+
+  bind("pw","ph","pwv","phv","pnaive","pnine", PANEL, 24);
+  bind("bw","bh","bwv","bhv","bnaive","bnine", BUTTON, 8);
+})();
+</script>

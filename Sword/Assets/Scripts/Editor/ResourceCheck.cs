@@ -15,8 +15,8 @@ namespace Sword.EditorTools
     /// 이름 규칙이 테이블마다 달라서(<c>Bg_1</c> 은 0을 안 채우고 <c>Sword_01</c> 은 채운다)
     /// 눈으로는 놓치기 쉽다. 어긋나면 런타임에 조용히 그림만 안 뜨므로 여기서 먼저 잡는다.
     ///
-    /// UI · 사운드는 아직 어느 테이블에도 이름이 정의돼 있지 않다. 그래서 <b>요구하지 않고</b>
-    /// 폴더에 무엇이 들어 있는지만 알려 준다. 이름 규칙이 정해지면 그때 검사에 넣는다.
+    /// UI 는 어느 테이블에도 없어서 <see cref="UiSprites"/> 가 이름을 들고 있다.
+    /// 사운드는 아직 이름 규칙이 없어 폴더에 몇 개 있는지만 알려 준다.
     /// </summary>
     public static class ResourceCheck
     {
@@ -53,9 +53,11 @@ namespace Sword.EditorTools
             missing += Group(report, "검", ResourcePaths.SwordFolder,
                 GameTables.SwordImage.All.Select(s => s.Image).ToList());
 
-            // 이름 규칙이 없는 폴더는 세기만 한다
-            report.AppendLine($"  UI      — 폴더에 {Existing(ResourcePaths.UiFolder).Count}개 " +
-                              "(이름 규칙 미정이라 검사하지 않음)");
+            // 나중 단계(F 랭킹 · G 광고 · 인트로)에 붙는 것은 없어도 빠진 것으로 세지 않는다
+            missing += Group(report, "UI", ResourcePaths.UiFolder,
+                UiSprites.Required.ToList(), UiSprites.Later.ToList());
+
+            // 사운드는 아직 이름 규칙이 없다
             report.AppendLine($"  사운드  — 폴더에 {Existing(ResourcePaths.AudioFolder).Count}개 " +
                               "(이름 규칙 미정이라 검사하지 않음)");
 
@@ -70,8 +72,11 @@ namespace Sword.EditorTools
                 throw new Exception($"리소스 {missing}개가 없다");
         }
 
+        /// <param name="expected">있어야 하는 것. 없으면 빠진 것으로 센다</param>
+        /// <param name="optional">있어도 되고 없어도 되는 것. 알려만 주고 세지 않는다</param>
         /// <returns>빠진 개수</returns>
-        static int Group(StringBuilder report, string label, string folder, List<string> expected)
+        static int Group(StringBuilder report, string label, string folder,
+                         List<string> expected, List<string> optional = null)
         {
             var present = Existing(folder);
             var missing = expected.Where(n => !present.Contains(n)).ToList();
@@ -82,8 +87,18 @@ namespace Sword.EditorTools
             if (missing.Count > 0)
                 report.AppendLine($"    없음: {Join(missing)}");
 
+            if (optional != null)
+            {
+                // 목록에 있으니 "모르는 파일"이 아니다 — 아래 extra 에서 빼 준다
+                extra = extra.Where(n => !optional.Contains(n)).ToList();
+
+                var laterMissing = optional.Where(n => !present.Contains(n)).ToList();
+                if (laterMissing.Count > 0)
+                    report.AppendLine($"    나중에: {Join(laterMissing)}");
+            }
+
             if (extra.Count > 0)
-                report.AppendLine($"    CSV 에 없는 파일: {Join(extra)}");
+                report.AppendLine($"    목록에 없는 파일: {Join(extra)}");
 
             // 0 채우기만 다른 경우를 짚어 준다. 이 프로젝트에서 가장 나기 쉬운 실수다
             foreach (var want in missing)
