@@ -81,3 +81,10 @@ secrets.json
 
 # 임시 리소스 생성 기록 (에디터 메뉴가 만든다)
 .placeholders
+
+# PlayMode 테스트 러너가 남기는 임시 씬
+/Sword/Assets/InitTestScene*.unity
+/Sword/Assets/InitTestScene*.unity.meta
+
+# 씬 확인용 스크린샷. SceneShot 테스트로 언제든 다시 찍는다
+/화면 확인/

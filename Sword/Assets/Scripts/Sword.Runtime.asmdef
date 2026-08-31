@@ -1,7 +1,9 @@
 {
     "name": "Sword.Runtime",
     "rootNamespace": "Sword",
-    "references": [],
+    "references": [
+        "Unity.TextMeshPro"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

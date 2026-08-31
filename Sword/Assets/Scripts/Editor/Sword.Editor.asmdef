@@ -2,7 +2,9 @@
     "name": "Sword.Editor",
     "rootNamespace": "Sword.EditorTools",
     "references": [
-        "Sword.Runtime"
+        "Sword.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor"
     ],
     "includePlatforms": [
         "Editor"
