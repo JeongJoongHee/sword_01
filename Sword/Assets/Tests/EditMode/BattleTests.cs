@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using Sword.Data;
 using Sword.Game;
 
@@ -7,9 +7,10 @@ namespace Sword.Tests
     /// <summary>
     /// 전투 · 검 파괴 · 초기화(D단계).
     ///
-    /// 지금 CSV 는 몬스터 체력 배율이 전부 1이라 실 체력이 0.01이다 — 무엇이든 한 방에 죽는다.
-    /// 그래서 "못 깨는 스테이지"가 필요한 검증은 <see cref="Tough"/> 로 스테이지 행을 지어서 쓴다.
-    /// 밸런싱으로 배율이 제대로 들어와도 이 테스트들은 그대로 통과해야 한다.
+    /// 한 마리를 몇 대에 잡는지는 CSV 가 정한다 — 테스트에 적지 않는다.
+    /// 그래서 "다음 한 마리가 죽을 때까지"가 필요한 곳은 <see cref="KillOne"/> 로 굴린다.
+    /// 밸런싱으로 배율이 바뀌어도 이 테스트들은 그대로 통과해야 한다.
+    /// "못 깨는 스테이지"가 필요한 검증은 <see cref="Tough"/> 로 스테이지 행을 지어서 쓴다.
     /// </summary>
     public class BattleTests
     {
@@ -41,6 +42,22 @@ namespace Sword.Tests
 
         static PlayerState Fresh() => new PlayerState();
 
+        /// <summary>
+        /// 지금 나와 있는 한 마리가 죽을 때까지 1초씩 굴린다. 죽인 수를 돌려준다(0 이면 못 잡았다).
+        /// 몇 대가 필요한지는 CSV 의 체력·방어력과 검 스탯이 정하므로 여기에 숫자를 적지 않는다.
+        /// </summary>
+        static int KillOne(Battle battle, double limit = 3600)
+        {
+            int before = battle.Killed;
+            double spent = 0;
+            while (battle.State == BattleState.Fighting && battle.Killed == before && spent < limit)
+            {
+                battle.Tick(1.0);
+                spent += 1.0;
+            }
+            return battle.Killed - before;
+        }
+
         // ---------- 몬스터 등장 순서 ----------
 
         [Test]
@@ -51,8 +68,7 @@ namespace Sword.Tests
 
             Assert.That(battle.CurrentMonster.Index, Is.EqualTo(stage.Normals[0].MonsterId));
 
-            battle.Tick(1.0);
-            Assert.That(battle.Killed, Is.EqualTo(1));
+            Assert.That(KillOne(battle), Is.EqualTo(1), "한 번에 한 마리만 죽는다");
             Assert.That(battle.CurrentMonster.Index, Is.EqualTo(stage.Normals[1].MonsterId));
         }
 
@@ -79,7 +95,7 @@ namespace Sword.Tests
             for (int i = 0; i < normals; i++)
             {
                 Assert.That(battle.IsBossPhase, Is.False, $"{i}번째는 아직 일반 몬스터다");
-                battle.Tick(1.0);
+                Assert.That(KillOne(battle), Is.EqualTo(1), $"{i}번째를 못 잡았다");
             }
 
             Assert.That(battle.IsBossPhase, Is.True);
@@ -90,7 +106,8 @@ namespace Sword.Tests
         public void 보스까지_잡으면_클리어다()
         {
             var battle = new Battle(Fresh(), 1, ConstantRandom.AlwaysMisses);
-            for (int i = 0; i < 10 && battle.State == BattleState.Fighting; i++) battle.Tick(1.0);
+            int total = battle.TotalMonsters;
+            for (int i = 0; i < total && battle.State == BattleState.Fighting; i++) KillOne(battle);
 
             Assert.That(battle.State, Is.EqualTo(BattleState.Cleared));
             Assert.That(battle.Killed, Is.EqualTo(battle.TotalMonsters));
@@ -100,12 +117,20 @@ namespace Sword.Tests
         [Test]
         public void 한_번의_공격이_여러_마리를_죽이지_않는다()
         {
-            // 몬스터 실 체력이 0.01인데 한 대가 1이라 오버킬이 크다. 그래도 1마리만 죽어야 한다.
+            // 오버킬이 아무리 커도 남는 피해는 다음 마리로 넘어가지 않는다.
+            // 한 마리씩만 노출되므로 어느 프레임에도 Kills 가 2 이상일 수 없다.
             var battle = new Battle(Fresh(), 1, ConstantRandom.AlwaysMisses);
-            var tick = battle.Tick(1.0);
 
-            Assert.That(tick.Attacks, Is.EqualTo(1));
-            Assert.That(tick.Kills, Is.EqualTo(1), "남는 피해는 버린다 — 이월 없음");
+            int frames = 0;
+            while (battle.State == BattleState.Fighting && frames++ < 3600)
+            {
+                var tick = battle.Tick(1.0);
+                Assert.That(tick.Kills, Is.LessThanOrEqualTo(1), "남는 피해는 버린다 — 이월 없음");
+                Assert.That(tick.Kills, Is.LessThanOrEqualTo(tick.Attacks), "때리지 않고 죽는 일은 없다");
+            }
+
+            Assert.That(battle.State, Is.EqualTo(BattleState.Cleared));
+            Assert.That(battle.Killed, Is.EqualTo(battle.TotalMonsters));
         }
 
         // ---------- 제한 시간 ----------
