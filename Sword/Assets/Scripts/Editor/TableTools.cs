@@ -13,32 +13,39 @@ namespace Sword.EditorTools
     /// </summary>
     public static class TableTools
     {
+        const string BackupDirName = "사용한 문서 백업";
         const string RepoCsvPrefix = "@";
         const string ResourceDir = "Assets/Resources/Tables";
 
-        /// <summary>저장소 루트의 @*.csv 를 Assets/Resources/Tables 로 다시 복사한다.</summary>
-        [MenuItem("검 키우기/테이블 다시 들여오기")]
-        public static void Reimport()
+        /// <summary>
+        /// Assets/Resources/Tables 의 CSV 를 저장소 루트의 「사용한 문서 백업」으로 내보낸다.
+        ///
+        /// 2026-08-31 에 정본을 뒤집었다 — 예전에는 루트의 @*.csv 가 정본이고 이 메뉴가
+        /// 그것을 Resources 로 복사했다. 지금은 Resources 가 정본이라 그 방향이면
+        /// 손으로 고친 값을 통째로 날린다. 그래서 방향을 뒤집고 이름도 바꿨다.
+        /// </summary>
+        [MenuItem("검 키우기/테이블 백업으로 내보내기")]
+        public static void ExportBackup()
         {
             string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
-            string dstDir = Path.Combine(Application.dataPath, "Resources", "Tables");
+            string srcDir = Path.Combine(Application.dataPath, "Resources", "Tables");
+            string dstDir = Path.Combine(repoRoot, BackupDirName);
             Directory.CreateDirectory(dstDir);
 
             var copied = new List<string>();
             foreach (var name in GameTables.FileNames)
             {
-                string src = Path.Combine(repoRoot, RepoCsvPrefix + name + ".csv");
+                string src = Path.Combine(srcDir, name + ".csv");
                 if (!File.Exists(src))
                 {
-                    Debug.LogError($"[테이블] 원본이 없다: {src}");
+                    Debug.LogError($"[테이블] 정본이 없다: {src}");
                     return;
                 }
-                File.Copy(src, Path.Combine(dstDir, name + ".csv"), overwrite: true);
+                File.Copy(src, Path.Combine(dstDir, RepoCsvPrefix + name + ".csv"), overwrite: true);
                 copied.Add(name);
             }
 
-            AssetDatabase.Refresh();
-            Debug.Log($"[테이블] {copied.Count}개 들여왔다: {string.Join(", ", copied)}");
+            Debug.Log($"[테이블] {copied.Count}개를 「{BackupDirName}」에 내보냈다: {string.Join(", ", copied)}");
             Validate();
         }
 

@@ -5,9 +5,10 @@ namespace Sword.Data
     /// <summary>
     /// 테이블 5종을 한 번 읽어 들고 있는 곳.
     ///
-    /// CSV 원본은 저장소 루트의 @*.csv 가 정본이고, 여기서 읽는 것은
-    /// Assets/Resources/Tables/ 에 복사해 둔 사본이다. 원본을 고치면
-    /// 에디터 메뉴 "검 키우기 / 테이블 다시 들여오기" 로 사본을 갱신할 것.
+    /// CSV 정본은 여기서 읽는 Assets/Resources/Tables/*.csv 다 (2026-08-31 확정).
+    /// 저장소 루트의 「사용한 문서 백업」에 있는 @*.csv 는 지난 판의 사본이니
+    /// 그것을 보고 판단하지 말 것. 사본을 갱신하려면
+    /// 에디터 메뉴 "검 키우기 / 테이블 백업으로 내보내기".
     ///
     /// 이 파일은 UnityEngine 에 기대지 않는다. Resources 접근은 GameTables.Unity.cs 에 있다.
     /// </summary>
