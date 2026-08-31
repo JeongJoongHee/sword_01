@@ -147,7 +147,7 @@ td.tbl{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--mute
 }
 .formula .eq{
   font-family:"IBM Plex Mono",monospace; font-size:14px; color:var(--ink);
-  margin:0 0 8px; overflow-x:auto;
+  margin:0 0 8px; overflow-x:auto; white-space:pre-wrap;
 }
 .formula p{margin:0; font-size:14px; color:var(--ink-2)}
 .formula p + .eq{margin-top:14px}
@@ -213,8 +213,25 @@ td.tbl{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--mute
     <li>
       <h3><code>Main</code> 씬에서 ▶</h3>
       <p>플레이 진입 때 정적 상태가 초기화되므로 테이블을 매번 새로 읽는다. 그냥 누르면 된다.</p>
+      <p class="hint">성장 계수를 바꿨다면 <code>검 키우기 / 플레이 초기화</code> 를 먼저 누른다 &mdash;
+      저장된 레벨이 새 곡선과 안 맞아 이상하게 세거나 약해진다.</p>
+    </li>
+    <li>
+      <h3>콘솔에서 <code>[전투]</code> 로 걸러 본다</h3>
+      <p>바뀐 수치가 실제로 어떻게 도는지는 전투 로그가 답한다.
+      몬스터 HP와 방어력이 <b>계산 근거와 함께</b> 찍히므로, 배율이 잘못됐으면 그 줄에서 바로 드러난다.</p>
     </li>
   </ol>
+
+  <div class="formula">
+    <p class="eq">[전투] 등장 &#9312; 들멧돼지 (5100)
+[전투]      HP 1.2 = 100 &times; 120 &divide; 10000     방어 0.0001 = 1 &times; 1 &divide; 10000
+[전투]      &#9888; 체력 배율 120 은 등배(10000)가 아니다 &mdash; 기준값의 1.2% 로 줄어든다
+[전투]   처치  들멧돼지 &middot; 2대 &middot; 총 피해 2 (한 대 1) &middot; 2.00초</p>
+    <p><b><code>검 키우기 / 전투 로그 켜기</code></b>(기본 켜짐)와
+    <b><code>&hellip; &middot; 타격까지</code></b>(기본 꺼짐 &mdash; 켜면 한 스테이지에 최대 150줄).
+    도전을 시작할 때 <b>기대 DPS &middot; 총 체력 &middot; 예상 소요 / 제한</b>도 한 줄로 찍는다.</p>
+  </div>
 </section>
 
 <section>
