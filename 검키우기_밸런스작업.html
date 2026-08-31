@@ -1,0 +1,386 @@
+<meta charset="utf-8">
+<title>검 키우기 밸런스 작업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+/* 남은일·리소스목록과 같은 계열 — 나란히 놓고 쓰는 문서다.
+   여기서 색이 나누는 것은 «손»이 아니라 «성격»이다:
+     놋쇠 = 내가 돌리는 손잡이(테이블 열)   강철 = 도구·명령
+     경고 = 조용히 틀어지는 것              완료 = 확인된 것 */
+:root{
+  --ground:#e9ebf0; --surface:#ffffff; --surface-2:#f2f4f8;
+  --ink:#171a20; --ink-2:#454c59; --muted:#757d8c;
+  --edge:#d2d7e1; --edge-strong:#b6bdca;
+  --turn:#8a6414; --turn-soft:#f4ead1;
+  --tool:#345a86; --tool-soft:#e2ebf6;
+  --done:#2f6b52; --done-soft:#dcebe4;
+  --alert:#8f3a2a; --alert-soft:#f9e7e2;
+  --shadow:0 1px 2px rgba(23,26,32,.06), 0 8px 24px -12px rgba(23,26,32,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f1217; --surface:#171b22; --surface-2:#1e232b;
+    --ink:#e7eaf0; --ink-2:#b3bac7; --muted:#7c8595;
+    --edge:#2a303a; --edge-strong:#3b4350;
+    --turn:#d8a63f; --turn-soft:#2e2510;
+    --tool:#7fa5cf; --tool-soft:#182535;
+    --done:#5aa383; --done-soft:#1d3b30;
+    --alert:#d9755f; --alert-soft:#341d18;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f1217; --surface:#171b22; --surface-2:#1e232b;
+  --ink:#e7eaf0; --ink-2:#b3bac7; --muted:#7c8595;
+  --edge:#2a303a; --edge-strong:#3b4350;
+  --turn:#d8a63f; --turn-soft:#2e2510;
+  --tool:#7fa5cf; --tool-soft:#182535;
+  --done:#5aa383; --done-soft:#1d3b30;
+  --alert:#d9755f; --alert-soft:#341d18;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif; font-size:16px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px; margin:0 auto; padding:0 22px 96px}
+
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+code{
+  font-size:.88em; background:var(--surface-2); border:1px solid var(--edge);
+  border-radius:3px; padding:.08em .38em;
+}
+
+/* ── 머리 ── */
+header.page{padding:clamp(44px,7vw,76px) 0 30px}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--turn); margin:0 0 14px; font-weight:500;
+}
+h1{
+  font-family:"Noto Serif KR",serif; font-weight:700; font-size:clamp(30px,5vw,44px);
+  line-height:1.2; letter-spacing:-.02em; margin:0 0 18px; text-wrap:balance;
+}
+.lede{margin:0; max-width:64ch; color:var(--ink-2); font-size:17px}
+.lede b{color:var(--ink); font-weight:600}
+
+/* ── 한 곳 ── */
+.oneplace{
+  margin:26px 0 0; padding:18px 20px; background:var(--turn-soft);
+  border:1px solid var(--edge); border-left:3px solid var(--turn); border-radius:4px;
+}
+.oneplace .k{
+  display:block; font-family:"IBM Plex Mono",monospace; font-size:11px;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--turn); margin-bottom:6px;
+}
+.oneplace .path{font-family:"IBM Plex Mono",monospace; font-size:15px; font-weight:500; word-break:break-all}
+.oneplace p{margin:8px 0 0; font-size:14px; color:var(--ink-2)}
+
+/* ── 절 ── */
+section{margin-top:54px}
+h2{
+  font-family:"Noto Serif KR",serif; font-weight:700; font-size:22px;
+  margin:0 0 6px; letter-spacing:-.01em;
+}
+.sub{margin:0 0 22px; color:var(--muted); font-size:14.5px}
+
+/* ── 절차 — 진짜 순서라서 번호를 매긴다 ── */
+ol.steps{list-style:none; margin:0; padding:0; display:grid; gap:14px}
+ol.steps > li{
+  position:relative; padding:16px 20px 16px 62px;
+  background:var(--surface); border:1px solid var(--edge); border-radius:5px; box-shadow:var(--shadow);
+}
+ol.steps > li::before{
+  content:counter(step); counter-increment:step;
+  position:absolute; left:18px; top:16px;
+  width:28px; height:28px; border-radius:50%;
+  background:var(--tool-soft); color:var(--tool); border:1px solid var(--tool);
+  font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:600;
+  display:grid; place-items:center;
+}
+ol.steps{counter-reset:step}
+ol.steps h3{margin:0 0 4px; font-size:16px; font-weight:600}
+ol.steps p{margin:0; font-size:14.5px; color:var(--ink-2)}
+ol.steps p + p{margin-top:7px}
+.hint{color:var(--muted); font-size:13.5px}
+
+/* ── 명령 블록 ── */
+pre{
+  margin:14px 0 0; padding:14px 16px; overflow-x:auto;
+  background:var(--surface-2); border:1px solid var(--edge); border-radius:4px;
+  font-family:"IBM Plex Mono",monospace; font-size:13px; line-height:1.65; color:var(--ink-2);
+}
+pre b{color:var(--ink); font-weight:600}
+
+/* ── 함정 — 순서가 없으므로 번호를 안 매긴다 ── */
+.traps{display:grid; gap:12px; margin:0; padding:0; list-style:none}
+.traps > li{
+  padding:15px 18px; background:var(--surface);
+  border:1px solid var(--edge); border-left:3px solid var(--alert); border-radius:4px;
+}
+.traps h3{margin:0 0 5px; font-size:15.5px; font-weight:600; color:var(--alert)}
+.traps p{margin:0; font-size:14.5px; color:var(--ink-2)}
+.traps p + p{margin-top:6px}
+.traps .ok{color:var(--done); font-weight:500}
+
+/* ── 표 ── */
+.scroller{overflow-x:auto; margin-top:4px; border:1px solid var(--edge); border-radius:5px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:600px; font-size:14.5px}
+th,td{padding:11px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--edge)}
+thead th{
+  background:var(--surface-2); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.col{font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--turn); font-weight:500; white-space:nowrap}
+td.tbl{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--muted); white-space:nowrap}
+
+/* ── 공식 ── */
+.formula{
+  margin:16px 0 0; padding:16px 18px; background:var(--surface-2);
+  border:1px solid var(--edge); border-radius:4px;
+}
+.formula .eq{
+  font-family:"IBM Plex Mono",monospace; font-size:14px; color:var(--ink);
+  margin:0 0 8px; overflow-x:auto;
+}
+.formula p{margin:0; font-size:14px; color:var(--ink-2)}
+.formula p + .eq{margin-top:14px}
+
+/* ── 이상 징후 ── */
+.known{display:grid; gap:10px; margin:0; padding:0; list-style:none}
+.known > li{
+  display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:baseline;
+  padding:13px 16px; background:var(--surface); border:1px solid var(--edge); border-radius:4px;
+}
+.known .tag{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.08em;
+  color:var(--alert); background:var(--alert-soft); border:1px solid var(--edge);
+  border-radius:3px; padding:2px 7px; white-space:nowrap;
+}
+.known p{margin:0; font-size:14.5px; color:var(--ink-2)}
+.known b{color:var(--ink); font-weight:600}
+
+.foot{
+  margin-top:64px; padding-top:22px; border-top:1px solid var(--edge);
+  color:var(--muted); font-size:14px; max-width:70ch;
+}
+.foot p{margin:0 0 9px}
+.foot b{color:var(--ink-2)}
+</style>
+
+<div class="wrap">
+
+<header class="page">
+  <p class="eyebrow">Sword_01 &middot; H단계 밸런싱</p>
+  <h1>테이블을 고치고 게임에 반영하기</h1>
+  <p class="lede">수치는 <b>한 곳에서만</b> 고친다. 코드에는 밸런스 값이 하나도 박혀 있지 않으므로,
+  CSV를 고치고 Unity가 다시 읽게 하면 게임·테스트·웹판이 전부 따라온다.</p>
+
+  <div class="oneplace">
+    <span class="k">고칠 곳</span>
+    <div class="path">Sword/Assets/Resources/Tables/*.csv</div>
+    <p>저장소 루트의 「사용한 문서 백업」에 있는 <code>@*.csv</code>는 지난 판의 사본이다. 보고 판단하지 말 것.</p>
+  </div>
+</header>
+
+<section>
+  <h2>에디터를 열어 둔 채 (평소 작업)</h2>
+  <p class="sub">지금처럼 Unity를 켜 놓고 도는 고리다. 한 바퀴에 1분이면 된다.</p>
+
+  <ol class="steps">
+    <li>
+      <h3>CSV를 고치고 저장한다</h3>
+      <p>엑셀이든 메모장이든 상관없다. 다만 저장 형식이 함정이다 &mdash; 아래 「걸리는 것」 첫 항목을 볼 것.</p>
+    </li>
+    <li>
+      <h3>Unity 창으로 전환한다</h3>
+      <p>포커스를 받으면 바뀐 파일을 자동으로 다시 들여온다. 안 바뀐 것 같으면
+      <code>Ctrl</code>+<code>R</code>(Assets ▸ Refresh)로 강제한다.</p>
+      <p class="hint">이 단계를 건너뛰면 다음 단계의 검증은 통과하는데 게임만 옛 수치로 도는 일이 생긴다. 이유는 아래 세 번째 함정.</p>
+    </li>
+    <li>
+      <h3>메뉴 <code>검 키우기 / 테이블 검증</code></h3>
+      <p>참조 무결성·보스 누락·후행 공백·성장 누적합을 한 번에 본다.
+      <b>0강 / 1,000강 / 3,000강 스탯 곡선</b>도 같이 찍히므로 성장 계수를 만졌다면 여기서 바로 확인된다.</p>
+      <p class="hint">「오류 0」이 나와야 다음으로 간다. 「주의」는 알고 있는 것이면 지나가도 된다.</p>
+    </li>
+    <li>
+      <h3><code>Main</code> 씬에서 ▶</h3>
+      <p>플레이 진입 때 정적 상태가 초기화되므로 테이블을 매번 새로 읽는다. 그냥 누르면 된다.</p>
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>에디터를 닫고 (한 바퀴 크게 돌 때)</h2>
+  <p class="sub">프로젝트 잠금은 하나뿐이라 <b>에디터가 열려 있으면 아래는 전부 실패한다.</b></p>
+
+<pre><b>점검.ps1</b>                     테이블 검증 + 리소스 점검. 1분
+<b>run-tests.ps1</b>                 EditMode 106개. 수치를 바꿔도 규칙이 유지되는지
+<b>python tools/build_web.py</b>     웹판을 새 수치로 다시 만든다</pre>
+
+  <p class="hint" style="margin-top:14px">테스트는 확률·수치를 코드에 적지 않고 <b>CSV에서 읽어 비교한다.</b>
+  그래서 밸런스를 바꿔도 통과해야 정상이고, 깨졌다면 수치가 아니라 규칙이 깨진 것이다.</p>
+</section>
+
+<section>
+  <h2>걸리는 것</h2>
+  <p class="sub">전부 <b>오류 없이 조용히 틀어지는</b> 종류다.</p>
+
+  <ul class="traps">
+    <li>
+      <h3>엑셀은 「CSV UTF-8(쉼표로 분리)」로 저장한다</h3>
+      <p>그냥 「CSV」로 저장하면 한글이 EUC-KR로 나가 <code>Monster.csv</code>의 몬스터 이름 30종이 깨진다.
+      숫자는 멀쩡해서 눈치채기 어렵다.</p>
+      <p class="ok">Base · Enchant · Stage · Sword_Image 네 개는 BOM 말고는 순수 ASCII라 형식을 틀려도 숫자는 안 깨진다.
+      한글이 든 것은 <code>Monster.csv</code> 하나뿐이다.</p>
+    </li>
+    <li>
+      <h3>엑셀이 숫자 모양을 바꾼다</h3>
+      <p>큰 수를 <code>1E+09</code> 같은 지수 표기로 바꾸거나 앞자리 0을 없앤다.
+      저장 후 <code>테이블 검증</code>이 「읽기 실패」를 내면 대개 이것이다.</p>
+    </li>
+    <li>
+      <h3>검증은 파일에서, 게임은 임포트된 에셋에서 읽는다</h3>
+      <p><code>테이블 검증</code>은 CSV 파일을 직접 읽고, 게임은 Unity가 들여온 에셋을 읽는다.
+      새로고침을 건너뛰면 <b>검증은 새 값을 보고 게임은 옛 값을 보는</b> 상태가 된다.</p>
+      <p>그래서 순서가 「새로고침 → 검증 → ▶」이다.</p>
+    </li>
+    <li>
+      <h3>플레이 중에 고친 값은 안 먹는다</h3>
+      <p>▶ 를 누른 순간 읽은 테이블로 끝까지 간다. 정지하고 다시 ▶.</p>
+    </li>
+    <li>
+      <h3>「Reload Domain」을 끄면 낡은 값이 남는다</h3>
+      <p>Project Settings ▸ Editor ▸ Enter Play Mode Settings. 플레이 진입을 빠르게 하려고 이걸 끄면
+      정적 상태가 초기화되지 않아 테이블이 <b>첫 플레이 때 읽은 값 그대로</b> 남는다.</p>
+      <p class="ok">지금 설정은 켜져 있다. 밸런싱 동안에는 끄지 말 것.</p>
+    </li>
+    <li>
+      <h3>세이브가 옛 곡선 기준이다</h3>
+      <p>성장 계수를 바꾸면 저장된 레벨이 새 곡선과 안 맞아 이상하게 세다/약하다.
+      검을 부수거나 세이브를 지우고 다시 본다.</p>
+      <pre style="margin-top:10px">C:\Users\zkfpf\AppData\LocalLow\DefaultCompany\Sword\sword.sav</pre>
+    </li>
+    <li>
+      <h3>웹판은 따로 다시 만들어야 한다</h3>
+      <p><code>검키우기_웹판.html</code>에는 CSV가 파일 안에 박혀 있다.
+      <code>python tools/build_web.py</code>를 안 돌리면 웹판만 옛 수치로 돈다.</p>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>무엇을 돌리면 무엇이 움직이나</h2>
+  <p class="sub">밸런싱에서 실제로 만지게 되는 열만 추렸다. 전부 만분율(<code>10000 = 100%</code>)이다.</p>
+
+  <div class="scroller">
+    <table>
+      <thead>
+        <tr><th>열</th><th>테이블</th><th>움직이는 것</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col">Enchant_Value</td><td class="tbl">Enchant</td>
+          <td>성장 속도. <b>누적합</b>이라 한 구간을 올리면 그 위 전 구간이 같이 오른다</td>
+        </tr>
+        <tr>
+          <td class="col">Suc_Rate<br>Down_Rate</td><td class="tbl">Enchant</td>
+          <td>정체 구간(벽)의 위치. 아래 공식 참고</td>
+        </tr>
+        <tr>
+          <td class="col">Need_Cnt</td><td class="tbl">Enchant</td>
+          <td>강화 1회 비용. 주문서 수급과 짝을 이룬다</td>
+        </tr>
+        <tr>
+          <td class="col">Enchant_Down_Value</td><td class="tbl">Enchant</td>
+          <td>하락 시 깎이는 레벨 수. 지금은 120행 전부 <code>Enchant_Value</code>와 같은 값</td>
+        </tr>
+        <tr>
+          <td class="col">Monster_NN_Hp<br>Boss_Hp</td><td class="tbl">Stage</td>
+          <td>스테이지 난이도. Monster 테이블 값에 곱하는 <b>만분율 배율</b></td>
+        </tr>
+        <tr>
+          <td class="col">Touch_Scroll</td><td class="tbl">Stage</td>
+          <td>터치 1회 주문서. 도전할 이유를 만드는 핵심 곡선</td>
+        </tr>
+        <tr>
+          <td class="col">Off_Scroll<br>Off_Delay</td><td class="tbl">Stage</td>
+          <td>방치 수급량과 그 간격(초)</td>
+        </tr>
+        <tr>
+          <td class="col">Limit</td><td class="tbl">Stage</td>
+          <td>도전 제한 시간(초). 지금 500행 전부 30</td>
+        </tr>
+        <tr>
+          <td class="col">Monster_Hp<br>Monster_Def</td><td class="tbl">Monster</td>
+          <td>구간별 기준값. 지금 30종 전부 <code>100 / 1</code></td>
+        </tr>
+        <tr>
+          <td class="col">Cap_Cri_Rate<br>Cap_Attack_Speed</td><td class="tbl">Base</td>
+          <td>치확·공속 상한. 여기 닿으면 그 스탯 버튼이 잠긴다</td>
+        </tr>
+        <tr>
+          <td class="col">Break_Fail_Cnt</td><td class="tbl">Base</td>
+          <td>검이 부서지는 누적 실패 횟수. 한 런의 길이를 정한다</td>
+        </tr>
+        <tr>
+          <td class="col">Off_Max_Sec</td><td class="tbl">Base</td>
+          <td>오프라인 보상 상한(초). 지금 43,200 = 12시간</td>
+        </tr>
+        <tr>
+          <td class="col">Total_Enchant_01<br>Total_Enchant_02</td><td class="tbl">Sword_Image</td>
+          <td>검 외형이 바뀌는 강화 수치 구간 10개</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="formula">
+    <p><b>벽의 위치</b> &mdash; 성공률 <span class="mono">p</span>, 실패 시 하락 폭 <span class="mono">d</span>일 때</p>
+    <p class="eq">기대 변화 = p &minus; (1 &minus; p) &times; d &nbsp;&nbsp;→&nbsp;&nbsp; 0이 되는 지점  p = d ÷ (1 + d)</p>
+    <p>하락 1이면 성공률 50%, 하락 2면 67% 구간이 사실상 멈추는 벽이다.</p>
+
+    <p class="eq" style="margin-top:18px">클리어 조건 = 몬스터 총 체력 ÷ DPS ≤ Limit</p>
+    <p class="eq">DPS = max(1, 공격력 &minus; 방어력) × (1 + 치확 × 치피) × 공속</p>
+    <p>「몇 강이면 몇 스테이지를 깨는가」를 스프레드시트에서 먼저 맞춘 뒤 계수를 확정하는 편이 빠르다.</p>
+  </div>
+</section>
+
+<section>
+  <h2>이미 알고 있는 이상 징후</h2>
+  <p class="sub">가데이터라서 생긴 것이고, 지금 손보려는 대상이다.</p>
+
+  <ul class="known">
+    <li>
+      <span class="tag">보스 체력</span>
+      <p>500스테이지 전부 보스 배율이 <b>등배(10000)가 아니다.</b>
+      <code>테이블 검증</code>이 매번 「주의 1」로 알려 주는 것이 이것이다.
+      지금 실제 체력은 1스테이지 1.2 · 500스테이지 51.1에 그쳐 <b>거의 다 한 방에 죽는다.</b></p>
+    </li>
+    <li>
+      <span class="tag">치확 상한</span>
+      <p>상한은 80%인데 3,000강 만강으로도 <b>50.1%까지밖에 못 간다.</b>
+      상한에 닿게 할지, 상한을 내릴지 정해야 한다.</p>
+    </li>
+    <li>
+      <span class="tag">오프라인</span>
+      <p>12시간 보상이 <b>432,000장</b>으로, 4스탯 만강 기대 비용 317,740장을 한 번에 넘긴다.</p>
+    </li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p><b>밸런스 수치 변경은 반드시 별도 커밋으로 분리한다.</b> 코드 변경과 섞이면
+  「어느 커밋에서 게임이 이상해졌는지」를 되짚을 수 없다.</p>
+  <p>테이블 컬럼의 정확한 정의는 <b>Table_Specification.xlsx</b>가, 계산식과 규약은
+  <b>CLAUDE.md</b>가 정본이다. 기획 문서와 CSV가 어긋나면 임의로 판단하지 말고 물어볼 것.</p>
+</footer>
+
+</div>
