@@ -1,0 +1,1289 @@
+<meta charset="utf-8">
+<title>검 키우기 웹판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* 게임 화면이라 단일 테마로 못박는다. 호스트가 어떤 바탕을 깔든 전부 여기서 칠한다. */
+:root{
+  --ash:#14100e; --soot:#1c1715; --soot-2:#241d1a;
+  --iron:#332a25; --iron-lit:#453931;
+  --ember:#e2622a; --gold:#d9a441; --gold-hi:#e6bc63;
+  --blade:#b9c7d0; --blade-dim:#7c8b96;
+  --paper:#ede4d6; --muted:#8a7c72;
+  --jade:#58a97f; --blood:#c8452f;
+  --r:3px;
+  --f-gold:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACKklEQVR42u2bV07DQBRFs6P0AgQBK8gSsgs6offehABBQgi9hN57ExLiDwnx5aWYeVFsjeaRhN/4jqUjRc9O5Hs0Y09kP5erwPaTqYsLsgJDYJYpRj5D3PXfTRwcK/PQxWTESoVPWl/4StWYnwvV5vtc1HybrSpL6NwpA2WRRCSLhv9O15qfi9Xmq/gBJ0GZKNufEvLDPncAWXNaeAvKJkmIyQJyc56Gy8tMpaOhjNY1Qb7a5+bJ83QlBNI1Ie7K3ybMj/mo+SR2IkBZ8wKy9vCn4fE0hQFltaeBdXt4nKyAwsqtBVgfHkQRCSbgfqICCibgThSRYAJuxyNQaAGqgJuxCBRagCrgejQCBRNwNRKGQgtQBVyKIhJMwMVwGAom4HwoDAUTcDYUgoILGAxBoQWoAk4HQlAwASeiiAQTcNwfhIIJOBJFJLQAVcBhXxAKLqA3CAUTcNAbgIIJyPYEoNACVAH73QEomIA9UUSCCdjt8kPBBOx0+qHQArQARcB2hw8KJmCr3QcFE7ApikgwARsJHxRagCpgPeGFgglYa/NCwQW0eqFgAjKiiIQWoApYbfFAwQSkmz1QyAIMayW4InYgIK0EDbthgp6Yppo8EEhPh7N2ywx1VSUb3RBQVrtlRm6aondnnB5eej/IYG1z1ExEfxWdGp6ySQ1TsT8bJ+kAeoloucHtKCiTFD5ZsnWW5gk9R6dl41K9uyyhc6cM0pwvHF43T4O2z/8C/bmbF2VpSngAAAAASUVORK5CYII=); --f-ember:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACHUlEQVR42u2b107DQBBF8yXpReFHCKGYUEJoCvBjeaDX0HvvhCIhBG/IiB8xM1FsrXZSeI3vWjpSNC7yPdq1HdkTCDRYfmc6ikSZsAmnTbFrGYqB/y60sdXmoZvJsFqFL7k7fE+lnc+JlPM+lnTeRtsTPnfOwFkUEaWm4X+m087XZMp5pQP4Cc7E2epKqA376gZszW/hXTibIsFSBVTnPA+Xl0LS13BG95qgXu2r8+S5kIBAuSYUA7XbhPMxnnIqtBIBzloTUPaGPw+PykgCAs7qTQP39vBEK5BwcxsB7o/HfAIKIeCBikgIAff5OBRCwN1wHAojQBdwS0UkhICboTgUQsA1FZEwAowATcDVYAwKIeCSikgIARdUREIIOB+IQSEEnFERCSNAF3Cai0EhBJzkolAYAbqA4/4oFEaALuCIikgIAYdWFAoh4ICKSAgB+1YECiNAF7DXF4FCCNilIhJCwA4VkZACeiNQCAHbVETCCNAFbPWEoRACNqmIhBBQpiISQsBGdxgKI0AXsE5FJISAtWwYCiFgNRuCwggwAjQBK10hKISAZSoioQqw3SfBJVqBgPIkaHsNE/zGdDETgkB5O1z2Wma4q2ohE4SAs3otM2rTFH874/fwyvdBtmib42Yi/qs43xn0JZxNaZiy6jZO8gb8EdEc7eAnOJMSvtSydZbnCb9H54eGWTpAO8LnzhmUOd84vGmeBm2f/wNi7HglKF7TIwAAAABJRU5ErkJggg==); --f-iron:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABo0lEQVR42u2ba26CUBCF2Uh9gda3tVrFboIlsDSWwJJYCp1BwPEC1r9wDsmXmOsl4XzMBRIYz+vYfg+rWEiFTMh7SlZmiL13N5kc9Tz0KxnRf+GTaodwv8wv20X+s5nn53U/0WPXDJrFiEhehr/J5Kvs1NfQXWim20NE0lb2xYQ+n/F3KsJIiKyAYs1fBnjmXTRjdU2wV/tinZzXAQTmmhB75W2iPPsYAkwVpHX5a3mc5E8ENGu9DKrbw2kVQFHlpgAKoID7j28ZRKJFgA8FBTQELH0oKIACHAFHGUSCAijAFfA5g4ICXAFfMogEBVAABVDAk4DDYgoFBVAABVAABVgB+/kUCgpoCphAQQEU4AjYySASFEABroBgAkWLgDEUFOAK2MogEhRAAa4AfwwFBbgCNjKIBAU0BYygoAAjIKueBFHCmyfBrG6Y0Pdl69kIAvNuMK1bZrSrCkXA9dExEj81TR0BqsB8HpM12ua0mUjXx1DDa7awrW3ONk7qhHslfAwKzRR2NU62tc7qOtFXSPrY2NfQeuyawaz57vBsngZtn/8Djj0T3OIXUEsAAAAASUVORK5CYII=);
+  --f-soot:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABgUlEQVR42u2bfY6CMBTEOYPKh4i76+7ehyNwNI7AkThKt4+l9VGL+m87QzKJqZgwv75XmtQpip3r99oOVpPVbGUS1bx6GIp3L3tzn7jpZzD6V+ZH94Of7my+L425tY35auskJc8uHsSLAjE+Ne+Mp2p6TwGIMVb2yw0pz/g7FaEg9BrA0vM5znysEtyaoFf7hUzu5p1UFQzF+powN4DZ961wr4LJl//y5RlE1qtvA/d6gDG/yvkmAPfh0w4iKQKgghIBEAABEAABEIAC8NFUUCIAAiAAAggAlFAiAAIggC2Aqx1E0iOAuoQSARAAARAAARAAAdwBdPUJSgRAACGA6gQlAiAAAiCADYCLHUQSARDAA4AjlAiAAEIA5RFKBEAAAYDWDiJJA5jdPgDFvNoHzD4wIQeGKADU4ejkIzOSpUEBoHJDwyY0JX8dyX/2q21oKozNdRmvBeItGpsLg5P/lXDISuJpNzgZi85Kn8gBgmwbUzUtzy4eVM/vm2d4GjQ+/weLTzwhv1zNSAAAAABJRU5ErkJggg==); --f-chip:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABg0lEQVR42u3ba46CMBQFYHahvCzqOJqZxbAElsYSWBJL6fQS2vQBjn/pOSYnMUQTz0crJniLYufxe+8Gk8lkNtEHzbx2GIpPH+bF/cFLv8Po/ys/2jf83JR+XS/62bX6qQ4a89mlg3TxIMa35V1x1WaVCGLcWvbLCw59xj9YER5C7wMse16UvlWTdaSj/U7wv+0XmdzL23irYCjWy4R+meWBAiBdV4DJLX+U8jZuG9jLAyiAJgAB1iePSwMVAqQANVQIQAACECAA+DIHkUKABKCtoUIAAiQAFVQIQIAI4G4OIoUACUBTQYUABCAAAQKAW1NChQAEIAABQoC6hAoBYoCrOYgUAhAgAThDhQAEIEAEUJ2hkgB05iBSCEAAAhAgAjhBxQeY7e8AlPLe74DZDUzIHVNVniDi3R2e3MiMzNKgAHhzQ0MwNCV/Hcn/7Nfh0FQ8Nif7I9fy0m1zbC4enMxxJUin3cHJrdFZ2SdyD02umUctLZ9dOnh7fr88h6dBx+f/AGA1N1KkVbSGAAAAAElFTkSuQmCC); --f-ghost:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB5ElEQVR42u2b626CQBBGeay23uoNxQp4bdVeMG2Tpn0pHsFH4lHoDAG62UHtX/iG5CRmXA3fcRcwMI5zZvs5BBFxIhIirSlJniFy/rvR4LDmoS/JCK+Fj4sPfO3m6efWS9/X0/S4mtQS3nfOwFkMEfHF8N97nz40S49Lt1FwJs5WKSGf9tmA7BdvWPgCzmZICE0B2Zrn6dLU8H8zwSuPCebRPlsnEQ1AwDgmRE5+mkg/Nl4aLVwIOGsu4FROf54eb4sxBJy1XAbF6QElfEGRWwUUL17DMRQVAkZQqABbwEswgkIFSAFDKISAZyoiIQX4QygqBAygUAG2gMN8AIUKsAXsqYiEFPDQh0II2FERCRWgAmwBs3sohIAnKiKhAlSAJeDR60GhAlSAJWA77UGhAqSALhRCwIaKSEgBky4UQsB60oFCCnA7UKgAFWAJWLltKKSAcRsKIWBJRSRUgBTQgkIKGLWgEAIWVERCBagAS0A4vINCBRgCkuJKMKA3EDCuBJOyYYJvGAaDWwiMm6OnsmWGu6pQBHDWsmXGbJriZ2eaHt54PigRbXPcTMR/FX0a2EQ4m9EwFVY2TvIAfojI7980Cs5khI+vts7yOuG7qHzRMKcvqCO875zBWPPnw2vzNGj7/C/wrLUcckem9AAAAABJRU5ErkJggg==);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ash); color:var(--blade);
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif; font-size:15px; line-height:1.7;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(1100px 600px at 50% -10%, rgba(226,98,42,.10), transparent 70%),
+    radial-gradient(700px 500px at 90% 110%, rgba(217,164,65,.05), transparent 70%);
+}
+.wrap{position:relative; z-index:1; max-width:1300px; margin:0 auto; padding:0 20px 80px}
+
+/* ── 머리 ── */
+header.page{padding:clamp(38px,6vw,64px) 0 26px}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ember); margin:0 0 14px;
+}
+h1{
+  font-family:"Noto Serif KR",serif; font-weight:900; color:var(--paper);
+  font-size:clamp(32px,5.4vw,52px); line-height:1.1; letter-spacing:-.03em;
+  margin:0 0 16px; text-wrap:balance;
+}
+h1 .hot{color:var(--ember)}
+.lede{margin:0; max-width:64ch; color:var(--blade-dim); font-size:16px}
+.lede b{color:var(--blade); font-weight:600}
+.strip{
+  display:flex; flex-wrap:wrap; gap:0 26px; margin-top:22px; padding-top:18px;
+  border-top:1px solid var(--iron); font-family:"IBM Plex Mono",monospace;
+  font-size:12.5px; color:var(--muted);
+}
+.strip b{color:var(--gold); font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ── 본판 ── */
+.bench{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:26px; align-items:start; margin-top:34px}
+@media(max-width:1080px){.bench{grid-template-columns:1fr}}
+.device-col{display:flex; flex-direction:column; align-items:center; gap:16px}
+
+.device{
+  width:378px; max-width:100%; aspect-ratio:9/16; background:#000;
+  border:1px solid var(--iron-lit); border-radius:26px; padding:9px; position:relative;
+  box-shadow:0 0 0 1px rgba(0,0,0,.8), 0 40px 80px -30px rgba(0,0,0,.9),
+             inset 0 1px 0 rgba(255,255,255,.06);
+}
+.device::after{
+  content:""; position:absolute; left:50%; transform:translateX(-50%); top:15px;
+  width:58px; height:5px; border-radius:3px; background:#0a0a0a; z-index:9;
+}
+.screen{
+  width:100%; height:100%; border-radius:18px; overflow:hidden; position:relative;
+  display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--ash);
+  /* 상단 칩은 무대 위에 떠 있다 — 그 아래로 배경이 그대로 보인다.
+     무대 안의 것들이 칩에 가리지 않도록 이 값만큼 내려 앉는다. */
+  --top-inset:62px;
+}
+
+/* ── 9-slice 판 — Unity 의 Image(Sliced) 와 같은 그림·같은 색 ── */
+.nine{border-style:solid; border-width:14px; border-color:transparent; border-image-slice:14 fill; border-image-repeat:stretch}
+.n-gold{border-image-source:var(--f-gold)}
+.n-ember{border-image-source:var(--f-ember)}
+.n-iron{border-image-source:var(--f-iron)}
+.n-soot{border-image-source:var(--f-soot)}
+.n-chip{border-image-source:var(--f-chip)}
+.n-ghost{border-image-source:var(--f-ghost)}
+
+/* ── 화면 · 상단 ── 무대 위에 겹쳐 뜬다. 판을 깔지 않아 배경이 비쳐 보인다 */
+.topbar{
+  position:absolute; left:0; right:0; top:0; z-index:6; display:grid; gap:4px;
+  padding:8px 8px 0; pointer-events:none;
+}
+.topbar > *{pointer-events:auto}
+.tb-row{display:flex; align-items:center; gap:5px}
+/* 유리판 — Unity 에서는 Frame_b14 에 알파 0.34 를 준 것과 같다 */
+.chip{
+  display:flex; align-items:center; gap:5px; min-height:26px; padding:0 8px;
+  font-family:"IBM Plex Mono",monospace; font-size:12px;
+  color:var(--paper); font-variant-numeric:tabular-nums; font-weight:500;
+  background:rgba(10,7,6,.34); border:1px solid rgba(237,228,214,.16); border-radius:3px;
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  text-shadow:0 1px 3px rgba(0,0,0,.9);
+}
+.chip .ico{width:14px; height:14px; image-rendering:pixelated; opacity:.9; flex:none}
+.chip .k{font-family:"IBM Plex Sans KR",sans-serif; font-size:10px; color:rgba(237,228,214,.62); font-weight:400}
+.chip.grow{flex:1}
+#fails.hot{color:#ff8a72}
+/* 광고 줄 — 요청대로 절반 높이. 한 줄에 눕혔다 */
+.adbtn{
+  flex:1; min-height:21px; padding:0 7px; cursor:pointer;
+  font-family:"IBM Plex Sans KR",sans-serif; font-size:9px; color:var(--blade-dim);
+  display:flex; align-items:center; justify-content:center; gap:5px; line-height:1;
+  background:rgba(10,7,6,.3); border:1px solid rgba(217,164,65,.22); border-radius:3px;
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  text-shadow:0 1px 3px rgba(0,0,0,.9);
+}
+.adbtn b{font-size:9px; color:var(--gold); font-weight:600}
+.adbtn i{font-style:normal; font-size:8.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.adbtn.on{border-color:rgba(88,169,127,.45)}
+.adbtn.on i{color:var(--jade)}
+
+/* ── 화면 · 무대 ── */
+.stagearea{position:relative; overflow:hidden; touch-action:manipulation}
+.stagearea.shake{animation:shake .17s}
+@keyframes shake{
+  0%{transform:translate(0,0)} 25%{transform:translate(-3px,2px)}
+  55%{transform:translate(3px,-2px)} 80%{transform:translate(-2px,-1px)}
+  100%{transform:translate(0,0)}
+}
+/* 배경은 한 걸음 물러선다 — 흐림·채도·밝기를 낮춰 검이 앞으로 나온다.
+   흐림이 가장자리를 먹으므로 살짝 키워서 덮는다. Unity 에서는 배경 Image 에
+   어두운 곱연산 색 + 블러 머티리얼을 주면 같은 그림이 된다. */
+#bg{
+  position:absolute; inset:-3%; background-size:cover; background-position:center;
+  cursor:pointer; image-rendering:auto;
+  filter:blur(1.6px) saturate(.66) brightness(.62) contrast(1.04);
+}
+#bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.08) 30%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.6))}
+/* 검 뒤의 광원. 검을 화면에서 떼어 놓는 가장 싼 방법이다 */
+.stagearea::before{
+  content:""; position:absolute; left:50%; top:50%; z-index:1;
+  width:270px; height:270px; transform:translate(-50%,-50%); pointer-events:none;
+  background:radial-gradient(circle, rgba(226,150,60,.20) 0%, rgba(226,120,42,.09) 42%, transparent 70%);
+}
+body.fighting .stagearea::before{opacity:.45}
+/* 터치 파문 */
+.ripple{
+  position:absolute; z-index:5; width:16px; height:16px; margin:-8px 0 0 -8px;
+  border-radius:50%; border:1.5px solid rgba(237,228,214,.85); pointer-events:none;
+  animation:ripple .5s ease-out forwards;
+}
+@keyframes ripple{
+  0%{opacity:.9; transform:scale(.4)}
+  100%{opacity:0; transform:scale(4.2)}
+}
+/* 검흔 — 몬스터가 죽을 때 화면을 가로지른다 */
+#slash{
+  position:absolute; left:-14%; top:34%; z-index:6; width:128%; height:3px;
+  transform-origin:center; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.05) 12%,#fff 46%,rgba(255,236,200,.9) 58%,transparent 92%);
+  filter:drop-shadow(0 0 7px rgba(255,214,150,.95));
+}
+#slash.go{animation:slash .34s ease-out}
+@keyframes slash{
+  0%{opacity:0; transform:rotate(-34deg) translateX(52%) scaleX(.25)}
+  22%{opacity:1}
+  100%{opacity:0; transform:rotate(-34deg) translateX(-46%) scaleX(1)}
+}
+#stageTag{
+  position:absolute; left:8px; top:calc(var(--top-inset) + 2px); z-index:3;
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--paper);
+  background:rgba(8,6,5,.72); border:1px solid rgba(255,255,255,.1);
+  padding:2px 7px; border-radius:2px; pointer-events:none;
+}
+#swordName{
+  position:absolute; right:8px; top:calc(var(--top-inset) + 2px); z-index:3;
+  font-family:"IBM Plex Mono",monospace; font-size:9.5px; color:var(--gold);
+  background:rgba(8,6,5,.72); border:1px solid rgba(255,255,255,.08);
+  padding:2px 7px; border-radius:2px; pointer-events:none;
+}
+.figure{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  z-index:2; pointer-events:none; display:grid; place-items:center;
+}
+/* 검 — 살짝 키우고, 금빛 테두리광 + 바닥 그림자로 배경에서 떼어 놓는다.
+   가만히 있을 때도 아주 느리게 뜬다(idle). 화면이 죽어 보이지 않게 하는 값싼 수단이다. */
+#sword{
+  width:118px; transition:transform .1s;
+  filter:drop-shadow(0 0 6px rgba(255,196,110,.34))
+         drop-shadow(0 0 20px rgba(226,98,42,.22))
+         drop-shadow(0 12px 18px rgba(0,0,0,.72));
+  animation:float 3.6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(-3px)} 50%{transform:translateY(3px)}}
+#sword.swing{animation:swing .26s ease-out}
+@keyframes swing{
+  0%{transform:rotate(0) scale(1)} 35%{transform:rotate(-13deg) scale(1.07)}
+  100%{transform:rotate(0) scale(1)}
+}
+#mobWrap{display:none}
+body.fighting #sword{display:none}
+body.fighting #mobWrap{display:grid}
+#mob{width:150px; image-rendering:pixelated; filter:drop-shadow(0 8px 14px rgba(0,0,0,.65))}
+#mobWrap.boss #mob{width:190px}
+#mobWrap.appear{animation:appear .22s ease-out}
+@keyframes appear{from{opacity:0; transform:translateY(9px) scale(.94)} to{opacity:1}}
+/* 피격 — 번쩍임에 흔들림을 더했다 */
+#mobWrap.hit #mob{animation:hit .16s}
+@keyframes hit{
+  0%{transform:translateX(0)}
+  30%{transform:translateX(-5px) rotate(-2deg); filter:brightness(2.4) drop-shadow(0 8px 14px rgba(0,0,0,.65))}
+  62%{transform:translateX(4px) rotate(1.5deg)}
+  100%{transform:translateX(0)}
+}
+/* 크리티컬 — 더 크게 흔들리고 붉게 물든다 */
+#mobWrap.hit.crit #mob{animation:critHit .28s}
+@keyframes critHit{
+  0%{transform:scale(1)}
+  18%{transform:scale(1.14) translateX(-8px) rotate(-4deg); filter:brightness(3.2) saturate(1.7) hue-rotate(-14deg)}
+  46%{transform:scale(1.05) translateX(7px) rotate(3deg)}
+  74%{transform:scale(1.02) translateX(-3px)}
+  100%{transform:scale(1)}
+}
+/* 크리티컬 충격파 링 */
+#critRing{
+  position:absolute; left:50%; top:50%; z-index:5; width:120px; height:120px;
+  margin:-60px 0 0 -60px; border-radius:50%; pointer-events:none; opacity:0;
+  border:2.5px solid rgba(255,138,92,.95);
+}
+#critRing.go{animation:critRing .34s ease-out}
+@keyframes critRing{
+  0%{opacity:.95; transform:scale(.35)} 100%{opacity:0; transform:scale(1.75)}
+}
+/* 죽음 — SVG 노이즈 임계로 부스러뜨린다. Unity 에서는 같은 원리의 dissolve 셰이더다 */
+#mobWrap.dying #mob{
+  filter:url(#dissolve) drop-shadow(0 0 10px rgba(255,150,80,.5));
+  animation:dissolveOut .34s ease-in forwards;
+}
+@keyframes dissolveOut{
+  0%{opacity:1; transform:scale(1)}
+  100%{opacity:0; transform:scale(1.07) translateY(-6px)}
+}
+/* 뜬 피해 숫자 */
+.dmg{
+  position:absolute; z-index:7; transform:translate(-50%,-50%); pointer-events:none;
+  font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:13px;
+  color:var(--paper); text-shadow:0 2px 4px rgba(0,0,0,.95);
+  animation:dmg .58s ease-out forwards;
+}
+.dmg.crit{font-size:19px; color:#ffb27a; font-weight:700}
+.dmg.crit::after{content:" CRIT"; font-size:9px; letter-spacing:.08em; color:var(--ember)}
+@keyframes dmg{
+  0%{opacity:1; transform:translate(-50%,-50%) scale(.7)}
+  22%{transform:translate(-50%,-72%) scale(1.08)}
+  100%{opacity:0; transform:translate(-50%,-155%) scale(1)}
+}
+#gain{
+  position:absolute; z-index:5; transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+  font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:15px; color:var(--paper);
+  text-shadow:0 2px 4px rgba(0,0,0,.9);
+}
+#gain.pop{animation:pop .62s ease-out}
+@keyframes pop{0%{opacity:1; transform:translate(-50%,-50%)} 100%{opacity:0; transform:translate(-50%,-160%)}}
+.verdict{
+  position:absolute; left:50%; top:34%; transform:translate(-50%,-50%) scale(.8);
+  z-index:6; opacity:0; pointer-events:none;
+  font-family:"Noto Serif KR",serif; font-weight:900; font-size:30px;
+  text-shadow:0 3px 10px rgba(0,0,0,.9); letter-spacing:-.02em;
+}
+.verdict.show{animation:verdict .62s ease-out}
+.verdict.ok{color:var(--gold)} .verdict.keep{color:var(--blade-dim)} .verdict.down{color:var(--blood)}
+@keyframes verdict{
+  0%{opacity:0; transform:translate(-50%,-50%) scale(.7)}
+  25%{opacity:1; transform:translate(-50%,-50%) scale(1.06)}
+  100%{opacity:0; transform:translate(-50%,-84%) scale(1)}
+}
+
+/* 전투 오버레이 */
+#combat{
+  position:absolute; left:0; right:0; top:0; z-index:4; display:none;
+  padding:calc(var(--top-inset) + 22px) 10px 0; pointer-events:none;
+}
+body.fighting #combat{display:block}
+.mobbar{display:flex; align-items:baseline; gap:7px; margin-bottom:4px}
+.mobbar .nm{font-family:"Noto Serif KR",serif; font-weight:700; font-size:13px; color:var(--paper); text-shadow:0 1px 3px #000}
+.mobbar .cnt,.mobbar .tm{font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--blade-dim); text-shadow:0 1px 3px #000; font-variant-numeric:tabular-nums}
+.mobbar .tm{margin-left:0}
+.mobbar .tmico{width:11px; height:11px; margin-left:auto; opacity:.85; filter:drop-shadow(0 1px 2px #000); image-rendering:pixelated}
+.mobbar .tm.hot{color:var(--blood)}
+.hptrack{height:9px; background:rgba(0,0,0,.66); border:1px solid var(--iron); border-radius:2px; overflow:hidden; position:relative}
+.hptrack i{display:block; height:100%; background:linear-gradient(90deg,var(--blood),#e06a4a); transition:width .08s linear}
+.hptrack span{
+  position:absolute; right:4px; top:-1px; font-family:"IBM Plex Mono",monospace;
+  font-size:8.5px; color:var(--paper); text-shadow:0 1px 2px #000;
+}
+
+/* ── 화면 · 하단 ── 요청대로 절반 높이. 무대가 그만큼 넓어진다 ── */
+.panelwrap{
+  position:relative; z-index:4; padding:5px 6px 6px;
+  background:linear-gradient(180deg,rgba(10,7,6,.7),var(--soot) 24%);
+  border-top:1px solid var(--iron); display:grid; gap:3px;
+}
+.statline{display:grid; grid-template-columns:16px auto 1fr auto; align-items:center; gap:6px; padding:1px 3px}
+.statline .ico{width:16px; height:16px; image-rendering:pixelated}
+.statline .nm{display:flex; align-items:baseline; gap:4px; font-size:10px; color:var(--blade-dim); line-height:1.2; white-space:nowrap}
+.statline .nm .lv{font-family:"IBM Plex Mono",monospace; font-size:10px; color:var(--gold); font-variant-numeric:tabular-nums}
+.statline .val{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--paper); font-variant-numeric:tabular-nums; line-height:1.2; text-align:right; white-space:nowrap}
+.statline .val.capped{color:var(--ember)}
+
+.btn{
+  border:0; background:none; cursor:pointer; font-family:"IBM Plex Sans KR",sans-serif;
+  color:var(--ash); font-weight:600; transition:filter .1s, transform .06s;
+}
+.btn:active:not(:disabled){transform:translateY(1px); filter:brightness(1.14)}
+.btn:disabled{cursor:not-allowed}
+.btn.enchant{
+  min-width:56px; min-height:20px; font-size:9.5px; line-height:1;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  border-width:5px; border-image-slice:14 fill; border-image-repeat:stretch;
+  border-image-source:var(--f-gold); border-style:solid; border-color:transparent;
+  padding:0 2px;
+}
+.btn.enchant .cost{font-family:"IBM Plex Mono",monospace; font-size:8.5px; font-weight:400; color:rgba(20,16,14,.72)}
+.btn.enchant:disabled{border-image-source:var(--f-ghost); color:rgba(20,16,14,.55)}
+.btn.challenge{
+  min-height:28px; font-family:"Noto Serif KR",serif; font-weight:700; font-size:12px; color:var(--paper);
+  border-width:8px; border-image-slice:14 fill; border-image-repeat:stretch;
+  border-image-source:var(--f-ember); border-style:solid; border-color:transparent;
+  margin-top:1px;
+}
+.btn.challenge:disabled{border-image-source:var(--f-ghost); color:rgba(237,228,214,.5)}
+
+/* ── 대화상자 · 토스트 ── */
+#dialog{
+  position:absolute; inset:0; z-index:20; display:none; place-items:center;
+  background:rgba(6,4,4,.72); padding:22px;
+}
+#dialog.show{display:grid}
+#dialogBody{
+  width:100%; border-width:16px; border-image-slice:14 fill; border-image-repeat:stretch;
+  border-image-source:var(--f-soot); border-style:solid; border-color:transparent;
+  padding:2px; text-align:center;
+}
+#dialogBody h3{font-family:"Noto Serif KR",serif; font-size:17px; color:var(--paper); margin:0 0 8px}
+#dialogBody p{margin:0 0 10px; font-size:12px; color:var(--blade-dim); line-height:1.6}
+#dialogBody p.fine{font-size:10.5px; color:var(--muted)}
+#dialogBody .score{
+  display:flex; align-items:baseline; justify-content:center; gap:9px; margin:10px 0 12px;
+  font-family:"IBM Plex Mono",monospace;
+}
+#dialogBody .score span{font-size:10.5px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase}
+#dialogBody .score b{font-size:30px; color:var(--gold); font-variant-numeric:tabular-nums}
+.dlg-btns{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.dlg-btns .btn{
+  min-height:36px; font-size:12.5px; border-width:12px; border-image-slice:14 fill;
+  border-image-repeat:stretch; border-style:solid; border-color:transparent;
+}
+.dlg-btns .ghost{border-image-source:var(--f-ghost); color:rgba(20,16,14,.7)}
+.dlg-btns .primary{border-image-source:var(--f-gold)}
+#toast{
+  position:absolute; left:50%; bottom:26%; transform:translate(-50%,10px); z-index:18;
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+  background:rgba(8,6,5,.92); border:1px solid var(--iron-lit); border-radius:3px;
+  padding:6px 13px; font-size:11.5px; color:var(--paper); white-space:nowrap;
+}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* ── 기기 아래 조작 ── */
+.controls{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; align-items:center}
+.ctl{
+  font:500 11.5px/1 "IBM Plex Mono",monospace; color:var(--blade-dim);
+  background:var(--soot); border:1px solid var(--iron); border-radius:3px;
+  padding:8px 11px; cursor:pointer;
+}
+.ctl:hover{color:var(--paper); border-color:var(--iron-lit)}
+.ctl:focus-visible{outline:2px solid var(--ember); outline-offset:2px}
+select.ctl{padding-right:7px}
+
+/* ── 오른쪽 ── */
+.side{display:grid; gap:16px; position:sticky; top:16px}
+@media(max-width:1080px){.side{position:static}}
+.card{background:var(--soot); border:1px solid var(--iron); border-radius:var(--r); overflow:hidden}
+.card > header{
+  padding:10px 14px 8px; background:var(--soot-2); border-bottom:1px solid var(--iron);
+  display:flex; align-items:baseline; gap:8px;
+}
+.card > header h2{font-family:"Noto Serif KR",serif; font-weight:700; font-size:14.5px; color:var(--paper); margin:0}
+.card > header .hint{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:10px; color:var(--muted)}
+
+#readout{padding:9px 14px 12px}
+.ro{display:flex; justify-content:space-between; gap:12px; padding:3px 0; font-size:12.5px; color:var(--blade-dim)}
+.ro b{font-family:"IBM Plex Mono",monospace; color:var(--paper); font-weight:500; font-variant-numeric:tabular-nums; text-align:right}
+.ro.good b{color:var(--jade)} .ro.bad b{color:var(--blood)}
+.ro-sep{height:1px; background:var(--iron); margin:7px 0}
+.ro-note{margin:10px 0 0; font-size:10.5px; line-height:1.6; color:var(--muted)}
+.ro-note b{color:var(--blade-dim)}
+
+#log{height:340px; overflow-y:auto; padding:8px 12px; font-family:"IBM Plex Mono",monospace; font-size:11px; line-height:1.62}
+#log .line{padding:2px 0; border-bottom:1px solid rgba(51,42,37,.5); color:var(--blade-dim); white-space:pre-wrap; word-break:break-word}
+#log .ok{color:var(--gold)} #log .keep{color:var(--blade-dim)}
+#log .down{color:var(--blood)} #log .info{color:var(--muted)}
+#log .break{color:var(--ember); font-weight:600}
+
+.foot{margin-top:56px; padding-top:20px; border-top:1px solid var(--iron); font-size:12.5px; color:var(--muted); max-width:76ch}
+.foot p{margin:0 0 8px}
+.foot code{font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--gold); background:var(--soot-2); border:1px solid var(--iron); padding:1px 5px; border-radius:2px}
+</style>
+
+<!-- Dissolve — 노이즈의 밝기를 알파 임계로 쓴다. T 를 올리면 부스러진다.
+     Unity 쪽도 같은 원리(노이즈 텍스처 + _Threshold)의 셰이더 한 장이면 된다. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="dissolve">
+    <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" result="mask"
+                   values="0 0 0 0 0
+                           0 0 0 0 0
+                           0 0 0 0 0
+                           1 0 0 0 0">
+      <animate attributeName="values" id="disAnim" begin="indefinite" dur="0.34s" fill="freeze"
+               values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0;
+                       0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.9"/>
+    </feColorMatrix>
+    <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+  </filter>
+</svg>
+
+<div class="wrap">
+
+<header class="page">
+  <p class="eyebrow">Sword_01 &middot; 웹판 &middot; C단계 화면 시안</p>
+  <h1>검 <span class="hot">키우기</span></h1>
+  <p class="lede">저장소의 <b>진짜 리소스 95장</b>과 <b>진짜 CSV 5종</b>으로 굴러가는 판이다.
+  강화 판정 &middot; 주문서 획득 &middot; 전투 &middot; 검 파괴까지 Unity 쪽 C# 과 같은 순서로 계산하고,
+  굴림값까지 오른쪽 로그에 찍는다. <b>여기 서 있는 배치가 그대로 Unity UI 의 시안이다.</b></p>
+  <div class="strip">
+    <span>배경 <b>50</b></span><span>몬스터 <b>30</b></span><span>검 <b>10</b></span>
+    <span>스테이지 <b>500</b></span><span>최대 강화 <b>3,000</b></span>
+    <span>파괴 실패 <b id="stripFail">—</b>회</span>
+  </div>
+</header>
+
+<div class="bench">
+  <div class="device-col">
+    <div class="device"><div class="screen">
+
+      <div class="topbar">
+        <div class="tb-row">
+          <div class="chip grow"><img class="ico" id="icoScroll" alt=""><span class="k">주문서</span><span id="scrolls">0</span></div>
+          <div class="chip"><span class="k">최고</span><span id="best">0</span></div>
+          <div class="chip"><img class="ico" id="icoFail" alt=""><span id="fails">0 / 5</span></div>
+        </div>
+        <div class="tb-row" id="buffRow">
+          <button class="adbtn" id="adDown"><b>광고 · 하락</b><i>−5%p</i></button>
+          <button class="adbtn" id="adX2"><b>광고 · 주문서</b><i>×2</i></button>
+        </div>
+      </div>
+
+      <div class="stagearea">
+        <div id="bg"></div>
+        <span id="stageTag">1 스테이지</span>
+        <span id="swordName"></span>
+        <span id="slash"></span>
+        <span id="critRing"></span>
+
+        <div id="combat">
+          <div class="mobbar">
+            <span class="nm" id="mobName"></span>
+            <span class="cnt" id="mobCount"></span>
+            <img class="tmico" id="icoTimer" alt=""><span class="tm" id="timer"></span>
+          </div>
+          <div class="hptrack"><i id="hpFill"></i><span id="hpText"></span></div>
+        </div>
+
+        <div class="figure"><img id="sword" alt="검"></div>
+        <div class="figure" id="mobWrap"><img id="mob" alt=""></div>
+
+        <span id="gain"></span>
+        <span class="verdict" id="verdict"></span>
+      </div>
+
+      <div class="panelwrap">
+        <div id="panel"></div>
+        <button class="btn challenge" id="challenge">1 스테이지 도전</button>
+      </div>
+
+      <div id="dialog"><div id="dialogBody"></div></div>
+      <span id="toast"></span>
+
+    </div></div>
+
+    <div class="controls">
+      <select class="ctl" id="speed" aria-label="속도">
+        <option value="1">×1</option><option value="4">×4</option>
+        <option value="20">×20</option><option value="100">×100</option>
+      </select>
+      <button class="ctl" id="give">주문서 +100,000</button>
+      <button class="ctl" id="jump">스테이지 맞추기</button>
+      <button class="ctl" id="reset">처음부터</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <header><h2>지금 상태</h2><span class="hint">상한 적용값</span></header>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <header><h2>판정 로그</h2><span class="hint">굴림 &lt; 기준선이면 통과</span></header>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <p><b>배경을 두드리면</b> 주문서가 들어온다. 스테이지마다 획득량이 다르다(<code>Touch_Scroll</code>).
+  가만히 둬도 <code>Off_Delay</code>초마다 <code>Off_Scroll</code>만큼 쌓인다.
+  <b>강화 버튼은 길게 누르면</b> 0.1초마다 이어서 굴린다.</p>
+  <p>버튼과 패널은 전부 <code>Frame_b14.png</code> <b>한 장</b>에 색만 바꿔 쓴 것이다 &mdash;
+  Unity 의 <code>Image.color</code> 와 같은 곱연산이라 여기 보이는 것이 Unity 에서도 그대로 나온다.</p>
+  <p><b>지금 수치는 아직 가데이터다.</b> 몬스터 체력 배율이 스테이지마다 <code>120</code>에서
+  <code>5110</code>까지 오르게 바뀌었지만, 만분율 기준 등배는 <code>10000</code>이라
+  실제 체력은 1스테이지 1.2 &middot; 500스테이지 51.1에 그친다. 여전히 거의 다 한 방이다 &mdash;
+  알고 있으며 밸런싱에서 고친다. 이 판은 <b>규칙이 맞게 도는지</b> 보려고 만든 것이다.</p>
+  <p><b>연출은 전부 값싼 CSS다.</b> 검흔은 회전한 그라데이션 한 줄, 소멸은 SVG 노이즈를
+  알파 임계로 쓴 것이다 &mdash; Unity 에서는 같은 원리의 dissolve 셰이더 한 장이면 그대로 옮겨진다.
+  전투 계산에는 손대지 않았고, <b>죽음 연출 0.34초 동안 전투를 멈춰 세우는 것</b>만 다르다.</p>
+</footer>
+
+</div>
+<script>
+/*__DATA__*/
+
+/*__ART__*/
+const STAT_ICON = ["Attack","Cri_Rate","Cri_Damage","Attack_Speed"];
+
+/* ══════════════════════════════════════════════════════════════
+   1. 테이블 — Unity 쪽 Sword.Data 에 대응
+   ══════════════════════════════════════════════════════════════ */
+
+const MYRIAD = 10000;
+const MAX_LEVEL = 3000;
+const STAT = { ATK: 0, CRI: 1, CRD: 2, SPD: 3 };
+const STAT_NAME = ["공격력", "치명타 확률", "치명타 피해", "공격 속도"];
+
+/* Enchant 구간을 레벨 배열로 펼치고 누적합을 미리 만든다 (EnchantTable) */
+const CUM = [];
+for (let s = 0; s < 4; s++) {
+  const c = new Float64Array(MAX_LEVEL + 1);
+  for (let lv = 0; lv < MAX_LEVEL; lv++) c[lv + 1] = c[lv] + DATA.enchant[s][(lv / 100) | 0][0];
+  CUM.push(c);
+}
+const BASE_STAT = [DATA.base.atk, DATA.base.cri, DATA.base.crd, DATA.base.spd];
+
+function step(stat, lv) {
+  const b = DATA.enchant[stat][(lv / 100) | 0];
+  return { value: b[0], downValue: b[1], suc: b[2], down: b[3], need: b[4] };
+}
+function canEnchant(lv) { return lv >= 0 && lv < MAX_LEVEL; }
+
+/* Formula */
+function statValue(stat, lv) { return BASE_STAT[stat] + CUM[stat][lv]; }
+function cap(stat) {
+  if (stat === STAT.CRI) return DATA.base.capCri;
+  if (stat === STAT.SPD) return DATA.base.capSpd;
+  return 0;
+}
+function effectiveStat(stat, lv) {
+  const raw = statValue(stat, lv), c = cap(stat);
+  return c > 0 && raw > c ? c : raw;
+}
+function isCapped(stat, lv) { const c = cap(stat); return c > 0 && statValue(stat, lv) >= c; }
+function toRatio(m) { return m / MYRIAD; }
+function baseDamage(atk, def) { const d = atk - def; return d < 1 ? 1 : d; }
+function hits(roll, rate) { return roll < rate; }
+
+/* Stage — 1스테이지 = Index 100000 */
+function stageRow(n) {
+  /* [bg, touch, off, offDelay, limit, m1..m5, boss, 일반Hp배율, 일반Def배율, 보스Hp배율, 보스Def배율] */
+  const r = DATA.stage[n - 1];
+  return {
+    number: n, index: DATA.firstIndex + n - 1, bg: r[0],
+    touchScroll: r[1], offScroll: r[2],
+    offDelay: r[3], limit: r[4],
+    monsters: [r[5], r[6], r[7], r[8], r[9]].filter(function (id) { return id !== 0; }),
+    boss: r[10],
+    normalHpRate: r[11], normalDefRate: r[12],
+    bossHpRate: r[13], bossDefRate: r[14]
+  };
+}
+const LAST_STAGE = DATA.stage.length;
+
+function swordImage(total) {
+  for (let i = 0; i < DATA.sword.length; i++) {
+    const row = DATA.sword[i];
+    if (total >= row[0] && total <= row[1]) return row[2];
+  }
+  return DATA.sword[DATA.sword.length - 1][2];
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2. 게임 로직 — Sword.Game 이식
+   ══════════════════════════════════════════════════════════════ */
+
+function rng(max) { return Math.floor(Math.random() * max); }
+
+function newState() {
+  return { playerId: "", runCount: 0, statLevel: [0, 0, 0, 0], scrolls: 0, bestStage: 0, failCount: 0 };
+}
+function totalEnchant(s) { return s.statLevel[0] + s.statLevel[1] + s.statLevel[2] + s.statLevel[3]; }
+
+function resetForNewRun(s) {
+  s.runCount++;
+  s.statLevel = [0, 0, 0, 0];
+  s.scrolls = 0; s.bestStage = 0; s.failCount = 0;
+}
+
+/* Progress */
+function challengeStage(s) { return Math.min(s.bestStage + 1, LAST_STAGE); }
+function isAllCleared(s) { return s.bestStage >= LAST_STAGE; }
+function currentStage(s) { return stageRow(challengeStage(s)); }
+
+/* EnchantService — 판정 순서와 굴림 소비까지 C# 과 같다 */
+function tryEnchant(state, stat, downReduction) {
+  const before = state.statLevel[stat];
+  if (!canEnchant(before)) return { outcome: "max", stat: stat, before: before, after: before, spent: 0, rolls: [] };
+
+  const st = step(stat, before);
+  if (state.scrolls < st.need) {
+    return { outcome: "poor", stat: stat, before: before, after: before, spent: 0, rolls: [], need: st.need };
+  }
+
+  state.scrolls -= st.need;
+
+  const r1 = rng(MYRIAD);
+  if (hits(r1, st.suc)) {
+    state.statLevel[stat] = before + 1;
+    return { outcome: "success", stat: stat, before: before, after: before + 1, spent: st.need, rolls: [[r1, st.suc]], step: st };
+  }
+
+  const downRate = Math.max(0, st.down - downReduction);
+  const r2 = rng(MYRIAD);
+  if (!hits(r2, downRate)) {
+    return { outcome: "keep", stat: stat, before: before, after: before, spent: st.need, rolls: [[r1, st.suc], [r2, downRate]], step: st };
+  }
+  const after = Math.max(0, before - st.downValue);
+  state.statLevel[stat] = after;
+  return { outcome: "down", stat: stat, before: before, after: after, spent: st.need, rolls: [[r1, st.suc], [r2, downRate]], step: st };
+}
+
+/* ScrollIncome */
+function grantScrolls(state, gain) {
+  if (gain <= 0) return 0;
+  state.scrolls += gain;
+  return gain;
+}
+function touchGain(state, mult) { return grantScrolls(state, currentStage(state).touchScroll * mult); }
+
+/* CombatStats */
+function combatStats(state) {
+  return {
+    attack: effectiveStat(STAT.ATK, state.statLevel[STAT.ATK]),
+    criRate: effectiveStat(STAT.CRI, state.statLevel[STAT.CRI]),
+    criDamage: effectiveStat(STAT.CRD, state.statLevel[STAT.CRD]),
+    attackSpeed: effectiveStat(STAT.SPD, state.statLevel[STAT.SPD])
+  };
+}
+function attacksPerSecond(cs) { return toRatio(cs.attackSpeed); }
+function attackInterval(cs) { return 1 / attacksPerSecond(cs); }
+function expectedDps(cs, def) {
+  return baseDamage(cs.attack, def) * (1 + toRatio(cs.criRate) * toRatio(cs.criDamage)) * attacksPerSecond(cs);
+}
+
+/* Battle — 한 마리씩 나오고 오버킬은 이월되지 않는다 */
+const MAX_ATTACKS_PER_TICK = 128;
+
+function newBattle(state, stageNumber) {
+  const row = stageRow(stageNumber);
+  const queue = row.monsters.map(function (id) {
+    return { id: id, hpRate: row.normalHpRate, defRate: row.normalDefRate, boss: false };
+  });
+  queue.push({ id: row.boss, hpRate: row.bossHpRate, defRate: row.bossDefRate, boss: true });
+  const b = {
+    state: "fighting", row: row, stageNumber: stageNumber, queue: queue, slot: 0,
+    accum: 0, elapsed: 0, killed: 0, hp: 0, maxHp: 0, def: 0, monster: null, isBoss: false
+  };
+  spawn(b);
+  return b;
+}
+function spawn(b) {
+  const slot = b.queue[b.slot];
+  const m = DATA.monster[slot.id];
+  b.monster = m;
+  b.maxHp = Math.max(0.0001, m.hp * slot.hpRate / MYRIAD);
+  b.def = m.df * slot.defRate / MYRIAD;
+  b.hp = b.maxHp;
+  b.isBoss = slot.boss;
+}
+function tickBattle(b, playerState, dt) {
+  if (b.state !== "fighting" || dt <= 0) return { attacks: 0, damage: 0, crit: false, kills: 0 };
+
+  const room = b.row.limit - b.elapsed;
+  const timeUp = dt >= room;
+  const stepT = timeUp ? room : dt;
+
+  const cs = combatStats(playerState);
+  const interval = attackInterval(cs);
+
+  b.accum += stepT; b.elapsed += stepT;
+
+  let attacks = 0, kills = 0, damage = 0, crit = false;
+  while (b.accum >= interval && attacks < MAX_ATTACKS_PER_TICK && b.state === "fighting") {
+    b.accum -= interval; attacks++;
+    let hit = baseDamage(cs.attack, b.def);
+    if (hits(rng(MYRIAD), cs.criRate)) { hit *= 1 + toRatio(cs.criDamage); crit = true; }
+    damage += hit; b.hp -= hit;
+    if (b.hp > 0) continue;
+    kills++; b.killed++; b.slot++;
+    if (b.slot >= b.queue.length) { b.state = "cleared"; b.monster = null; break; }
+    spawn(b);
+  }
+  if (attacks >= MAX_ATTACKS_PER_TICK) b.accum = 0;
+  if (b.state === "fighting" && timeUp) { b.elapsed = b.row.limit; b.state = "failed"; }
+  return { attacks: attacks, damage: damage, crit: crit, kills: kills };
+}
+
+/* Run — 검이 부서지면 그 자리에서 초기화까지 한다 */
+function finishRun(state, b) {
+  if (b.state === "cleared") {
+    if (b.stageNumber > state.bestStage) state.bestStage = b.stageNumber;
+    return { result: "cleared", stageNumber: b.stageNumber, failCount: state.failCount, broken: false, score: state.bestStage };
+  }
+  state.failCount++;
+  if (state.failCount < DATA.base.breakFail) {
+    return { result: "failed", stageNumber: b.stageNumber, failCount: state.failCount, broken: false, score: state.bestStage };
+  }
+  const score = state.bestStage;
+  resetForNewRun(state);
+  return { result: "failed", stageNumber: b.stageNumber, failCount: 0, broken: true, score: score };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. 숫자 축약 — K / M / B / T 다음은 aa, ab, ac …
+   ══════════════════════════════════════════════════════════════ */
+
+const SUFFIX = ["", "K", "M", "B", "T"];
+function abbrev(n) {
+  n = Math.floor(n);
+  if (n < 1000) return String(n);
+  let tier = 0, v = n;
+  while (v >= 1000 && tier < 60) { v /= 1000; tier++; }
+  let suf;
+  if (tier < SUFFIX.length) suf = SUFFIX[tier];
+  else {
+    const i = tier - SUFFIX.length;
+    suf = String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
+  }
+  let s = v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v.toFixed(0);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  return s + suf;
+}
+function pct(m) { return (m / 100).toFixed(m % 100 === 0 ? 0 : 1) + "%"; }
+
+
+
+/* ══════════════════════════════════════════════════════════════
+   5. 화면 — 유니티의 C단계에 해당하는 부분.
+      리소스는 전부 저장소의 진짜 그림이다. 여기서 서 있는 배치가
+      그대로 Unity UI 의 시안이다.
+   ══════════════════════════════════════════════════════════════ */
+
+const $ = function (id) { return document.getElementById(id); };
+const SAVE_KEY = "sword01-web-v2";
+
+const AD_DOWN = 500;      // 만분율. 아직 CSV 에 없는 상수다
+const AD_SCROLL = 2;
+const BUFF_SEC = 180;
+const HOLD_FIRST = 0.35;  // 길게 누르기 첫 뜸
+const HOLD_EVERY = 0.1;
+
+const ui = {
+  best: $("best"), scrolls: $("scrolls"), fails: $("fails"),
+  bg: $("bg"), sword: $("sword"), mob: $("mob"), mobWrap: $("mobWrap"),
+  stageTag: $("stageTag"), panel: $("panel"), challenge: $("challenge"),
+  hpFill: $("hpFill"), hpText: $("hpText"), mobName: $("mobName"),
+  mobCount: $("mobCount"), timer: $("timer"), combat: $("combat"),
+  verdict: $("verdict"), gain: $("gain"), log: $("log"),
+  dialog: $("dialog"), dialogBody: $("dialogBody"), toastEl: $("toast"),
+  adDown: $("adDown"), adX2: $("adX2"), buffRow: $("buffRow"),
+  readout: $("readout"), swordName: $("swordName"),
+  slash: $("slash"), critRing: $("critRing"), stagearea: null,
+  icoScroll: $("icoScroll"), icoFail: $("icoFail"), icoTimer: $("icoTimer"),
+  stripFail: $("stripFail"),
+};
+ui.stagearea = ui.bg.parentNode;
+
+let state, battle = null, idleAccum = 0, speedMul = 1;
+let buffDown = 0, buffScroll = 0, lastBg = -1, logCount = 0;
+let dying = false;          // 죽음 연출이 도는 동안 전투를 멈춰 세운다
+const DEATH_MS = 340;
+
+/* ── 저장 ── */
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.statLevel) && s.statLevel.length === 4) return s;
+    }
+  } catch (e) { }
+  return newState();
+}
+
+/* ── 로그 ── */
+function log(kind, text) {
+  const line = document.createElement("div");
+  line.className = "line " + kind;
+  line.textContent = text;
+  ui.log.insertBefore(line, ui.log.firstChild);
+  if (++logCount > 120) { ui.log.removeChild(ui.log.lastChild); logCount--; }
+}
+function rollText(rolls) {
+  if (!rolls.length) return "";
+  return "   " + rolls.map(function (r) {
+    return "굴림 " + r[0] + (r[0] < r[1] ? " < " : " ≥ ") + r[1];
+  }).join(" · ");
+}
+
+/* ── 강화 패널 ── */
+const holdState = [null, null, null, null];
+
+function buildPanel() {
+  ui.panel.innerHTML = "";
+  for (let s = 0; s < 4; s++) {
+    const line = document.createElement("div");
+    line.className = "statline";
+    line.innerHTML =
+      '<img class="ico" src="' + ART.ui[STAT_ICON[s]] + '" alt="">' +
+      '<div class="nm"><span>' + STAT_NAME[s] + '</span>' +
+      '<span class="lv" data-lv="' + s + '">+0</span></div>' +
+      '<div class="val" data-val="' + s + '">—</div>' +
+      '<button class="btn enchant" data-btn="' + s + '">강화' +
+        '<span class="cost" data-cost="' + s + '"></span></button>';
+    ui.panel.appendChild(line);
+  }
+  ui.panel.querySelectorAll("[data-btn]").forEach(function (btn) {
+    const s = +btn.dataset.btn;
+    const begin = function (e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      doEnchant(s);
+      holdState[s] = { held: 0, next: HOLD_FIRST };
+    };
+    const end = function () { holdState[s] = null; };
+    btn.addEventListener("pointerdown", begin);
+    btn.addEventListener("pointerup", end);
+    btn.addEventListener("pointerleave", end);
+    btn.addEventListener("pointercancel", end);
+  });
+}
+
+function doEnchant(stat) {
+  if (battle) return;
+  const before = state.statLevel[stat];
+  const r = tryEnchant(state, stat, buffDown > 0 ? AD_DOWN : 0);
+
+  if (r.outcome === "poor") { toast("주문서가 모자란다"); return; }
+  if (r.outcome === "max") { toast("이미 최대 강화다"); return; }
+
+  const nm = STAT_NAME[stat];
+  if (r.outcome === "success") {
+    log("ok", "강화 성공  " + nm + " +" + before + " → +" + r.after +
+      "  (주문서 -" + r.spent + ")" + rollText(r.rolls));
+    flashVerdict("성공", "ok");
+  } else if (r.outcome === "keep") {
+    log("keep", "강화 실패 · 유지  " + nm + " +" + before +
+      "  (주문서 -" + r.spent + ")" + rollText(r.rolls));
+    flashVerdict("유지", "keep");
+  } else {
+    log("down", "강화 실패 · 하락  " + nm + " +" + before + " → +" + r.after +
+      "  (주문서 -" + r.spent + ")" + rollText(r.rolls));
+    flashVerdict("하락", "down");
+  }
+  save(); render();
+}
+
+let verdictTimer = null;
+function flashVerdict(text, kind) {
+  ui.verdict.textContent = text;
+  ui.verdict.className = "verdict show " + kind;
+  clearTimeout(verdictTimer);
+  verdictTimer = setTimeout(function () { ui.verdict.className = "verdict"; }, 620);
+}
+
+/* ── 배경 터치 ── */
+
+/* 주문서가 늘면 강화 버튼의 잠금이 풀려야 한다. render() 를 통째로 부르면
+   연타·길게 누르기 때 오른쪽 판까지 매번 다시 그리므로, 주문서에 걸린 것만 고친다.
+   ⚠ 2026-08-31 결함: 이걸 안 불러서 광고 버튼(= render 를 부르는 유일한 곳)을
+      누르기 전에는 강화 버튼이 계속 잠겨 있었다. */
+function refreshScrollBound() {
+  ui.scrolls.textContent = abbrev(state.scrolls);
+  for (let s = 0; s < 4; s++) {
+    const btn = ui.panel.querySelector('[data-btn="' + s + '"]');
+    if (!btn) continue;
+    const lv = state.statLevel[s];
+    btn.disabled = !!battle || lv >= MAX_LEVEL || state.scrolls < step(s, lv).need;
+  }
+}
+
+function ripple(x, y) {
+  const el = document.createElement("span");
+  el.className = "ripple";
+  el.style.left = x + "%";
+  el.style.top = y + "%";
+  ui.stagearea.appendChild(el);
+  setTimeout(function () { el.remove(); }, 520);
+}
+
+function tapBackground(e) {
+  if (battle) return;
+  const got = touchGain(state, buffScroll > 0 ? AD_SCROLL : 1);
+  save();
+  refreshScrollBound();
+
+  const b = ui.bg.getBoundingClientRect();
+  const x = (e.clientX - b.left) / b.width * 100;
+  const y = (e.clientY - b.top) / b.height * 100;
+
+  ripple(x, y);
+
+  ui.gain.textContent = "+" + abbrev(got);
+  ui.gain.style.left = x + "%";
+  ui.gain.style.top = y + "%";
+  ui.gain.classList.remove("pop");
+  void ui.gain.offsetWidth;
+  ui.gain.classList.add("pop");
+
+  ui.sword.classList.remove("swing");
+  void ui.sword.offsetWidth;
+  ui.sword.classList.add("swing");
+}
+
+/* ── 도전 ── */
+function startChallenge() {
+  if (battle) return;
+  const n = challengeStage(state);
+  if (isAllCleared(state)) { toast("마지막 스테이지까지 깼다"); return; }
+  battle = newBattle(state, n);
+  dying = false;
+  const row = battle.row;
+  log("info", "도전 시작  " + n + "스테이지  ·  몬스터 " +
+    battle.queue.length + "마리  ·  제한 " + row.limit + "초");
+  document.body.classList.add("fighting");
+  drawMonster();
+  render();
+}
+
+function drawMonster() {
+  /* battle.monster 는 Monster 테이블의 행 자체다 — id 가 아니라 img/n 을 들고 있다 */
+  if (!battle || !battle.monster) return;
+  const m = battle.monster;
+  ui.mob.src = ART.mon[m.img] || "";
+  ui.mob.alt = m.n;
+  ui.mobName.textContent = m.n;
+  ui.mobWrap.classList.toggle("boss", !!battle.isBoss);
+  ui.mobWrap.classList.remove("appear", "dying");
+  void ui.mobWrap.offsetWidth;
+  ui.mobWrap.classList.add("appear");
+}
+
+/* ── 전투 연출 ── 전부 눈에만 보이는 것이다. 전투 계산은 건드리지 않는다 ── */
+
+const disAnim = document.getElementById("disAnim");
+
+/* 몬스터가 죽을 때: 검흔이 지나가고 → 노이즈로 부스러진다 */
+function playDeath() {
+  ui.slash.classList.remove("go");
+  void ui.slash.offsetWidth;
+  ui.slash.classList.add("go");
+
+  if (disAnim && disAnim.beginElement) { try { disAnim.beginElement(); } catch (e) { } }
+  ui.mobWrap.classList.remove("hit", "crit", "nocrit");
+  ui.mobWrap.classList.add("dying");
+}
+
+function critBurst() {
+  ui.critRing.classList.remove("go");
+  void ui.critRing.offsetWidth;
+  ui.critRing.classList.add("go");
+  ui.stagearea.classList.remove("shake");
+  void ui.stagearea.offsetWidth;
+  ui.stagearea.classList.add("shake");
+}
+
+/* 피해 숫자 — 프레임당 한 번만. BattleTick.Attacks 가 여러 대여도 하나만 띄운다 */
+function popDamage(amount, crit) {
+  const el = document.createElement("span");
+  el.className = "dmg" + (crit ? " crit" : "");
+  el.textContent = abbrev(amount);
+  el.style.left = (46 + Math.random() * 16) + "%";
+  el.style.top = (44 + Math.random() * 8) + "%";
+  ui.stagearea.appendChild(el);
+  setTimeout(function () { el.remove(); }, 620);
+}
+
+function endBattle() {
+  const out = finishRun(state, battle);
+  const n = battle.stageNumber;
+
+  if (out.result === "cleared") {
+    log("ok", n + "스테이지 클리어  ·  " + battle.elapsed.toFixed(2) + "초");
+  } else {
+    log("down", n + "스테이지 실패  ·  누적 실패 " +
+      out.failCount + " / " + DATA.base.breakFail);
+  }
+
+  battle = null; dying = false;
+  document.body.classList.remove("fighting");
+  ui.mobWrap.classList.remove("dying", "hit", "crit", "nocrit");
+
+  if (out.broken) {
+    log("break", "검이 부서졌다.  점수 " + out.score + "  ·  런 " + state.runCount);
+    showBroken(out.score);
+  }
+  save(); render();
+}
+
+/* ── 대화상자 · 토스트 ── */
+function showBroken(score) {
+  ui.dialogBody.innerHTML =
+    '<h3>검이 부서졌다</h3>' +
+    '<p>누적 실패가 ' + DATA.base.breakFail + '회에 닿았다. 이번 런의 기록을 랭킹에 올린다.</p>' +
+    '<div class="score"><span>점수</span><b>' + score + '</b></div>' +
+    '<p class="fine">등록을 취소해도 초기화는 진행된다. 아이디와 런 횟수만 남는다.</p>' +
+    '<div class="dlg-btns">' +
+      '<button class="btn ghost" data-close>취소</button>' +
+      '<button class="btn primary" data-close>랭킹 등록</button>' +
+    '</div>';
+  ui.dialog.classList.add("show");
+  ui.dialog.querySelectorAll("[data-close]").forEach(function (b) {
+    b.addEventListener("click", function () { ui.dialog.classList.remove("show"); });
+  });
+}
+
+let toastTimer = null;
+function toast(text) {
+  ui.toastEl.textContent = text;
+  ui.toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { ui.toastEl.classList.remove("show"); }, 1500);
+}
+
+/* ── 광고 버프 ── */
+function watchAd(which) {
+  if (which === "down") { buffDown = BUFF_SEC; log("info", "광고 시청 — 하락률 −5%p, 3분"); }
+  else { buffScroll = BUFF_SEC; log("info", "광고 시청 — 주문서 ×2, 3분"); }
+  render();
+}
+
+/* ── 그리기 ── */
+function render() {
+  const n = challengeStage(state);
+  ui.best.textContent = state.bestStage;
+  ui.scrolls.textContent = abbrev(state.scrolls);
+  ui.fails.textContent = state.failCount + " / " + DATA.base.breakFail;
+  ui.fails.classList.toggle("hot", state.failCount >= DATA.base.breakFail - 2);
+
+  const row = stageRow(battle ? battle.stageNumber : n);
+  if (row.bg !== lastBg) { ui.bg.style.backgroundImage = "url(" + ART.bg[row.bg] + ")"; lastBg = row.bg; }
+  ui.stageTag.textContent = row.number + " 스테이지";
+
+  const total = totalEnchant(state);
+  const img = swordImage(total);
+  if (ui.sword.dataset.img !== img) { ui.sword.src = ART.sword[img]; ui.sword.dataset.img = img; }
+  ui.swordName.textContent = img.replace("_", " ") + "  ·  합계 " + total;
+
+  for (let s = 0; s < 4; s++) {
+    const lv = state.statLevel[s];
+    ui.panel.querySelector('[data-lv="' + s + '"]').textContent = "+" + lv;
+    const capped = isCapped(s, lv);
+    const valEl = ui.panel.querySelector('[data-val="' + s + '"]');
+    valEl.textContent = statText(s, lv) + (capped ? "  (상한)" : "");
+    valEl.classList.toggle("capped", capped);
+
+    const btn = ui.panel.querySelector('[data-btn="' + s + '"]');
+    const costEl = ui.panel.querySelector('[data-cost="' + s + '"]');
+    if (lv >= MAX_LEVEL) { costEl.textContent = "MAX"; btn.disabled = true; }
+    else {
+      const need = step(s, lv).need;
+      costEl.textContent = abbrev(need);
+      btn.disabled = !!battle || state.scrolls < need;
+    }
+  }
+
+  ui.challenge.disabled = !!battle || isAllCleared(state);
+  ui.challenge.textContent = battle ? "전투 중" :
+    (isAllCleared(state) ? "모두 클리어" : n + " 스테이지 도전");
+
+  ui.adDown.classList.toggle("on", buffDown > 0);
+  ui.adX2.classList.toggle("on", buffScroll > 0);
+  ui.adDown.querySelector("i").textContent = buffDown > 0 ? Math.ceil(buffDown) + "초" : "하락 −5%p";
+  ui.adX2.querySelector("i").textContent = buffScroll > 0 ? Math.ceil(buffScroll) + "초" : "주문서 ×2";
+
+  renderReadout();
+  if (battle) renderCombat();
+}
+
+function statText(s, lv) {
+  const v = effectiveStat(s, lv);
+  if (s === STAT.ATK) return abbrev(v);
+  if (s === STAT.SPD) return toRatio(v).toFixed(2) + " 회/초";
+  return pct(v);
+}
+
+function renderReadout() {
+  const cs = combatStats(state);
+  const n = battle ? battle.stageNumber : challengeStage(state);
+  const row = stageRow(n);
+  const def = DATA.monster[row.monsters[0]].df * row.normalDefRate / MYRIAD;
+  const dps = expectedDps(cs, def);
+
+  let totalHp = 0;
+  row.monsters.forEach(function (id) {
+    totalHp += DATA.monster[id].hp * row.normalHpRate / MYRIAD;
+  });
+  totalHp += DATA.monster[row.boss].hp * row.bossHpRate / MYRIAD;
+  const clearTime = dps > 0 ? totalHp / dps : Infinity;
+
+  const capCri = isCapped(STAT.CRI, state.statLevel[STAT.CRI]) ? "  (상한)" : "";
+  const capSpd = isCapped(STAT.SPD, state.statLevel[STAT.SPD]) ? "  (상한)" : "";
+
+  ui.readout.innerHTML =
+    ro("공격력", abbrev(cs.attack)) +
+    ro("치명타 확률", pct(cs.criRate) + capCri) +
+    ro("치명타 피해", pct(cs.criDamage)) +
+    ro("공격 속도", toRatio(cs.attackSpeed).toFixed(2) + " 회/초" + capSpd) +
+    '<div class="ro-sep"></div>' +
+    ro("스테이지", row.number + "  ·  Index " + row.index) +
+    ro("기대 DPS", abbrev(dps) + " /초") +
+    ro("총 체력", totalHp.toFixed(2) + "  (" + (row.monsters.length + 1) + "마리)") +
+    ro("예상 소요", (clearTime === Infinity ? "—" : clearTime.toFixed(2) + "초") +
+      "  /  제한 " + row.limit + "초", clearTime <= row.limit ? "good" : "bad") +
+    '<p class="ro-note">기대 DPS = max(1, 공격력 − 방어력) × (1 + 치확 × 치피) × 공속. ' +
+    '치명타는 <b>발동했을 때만</b> 곱해진다.</p>';
+}
+function ro(k, v, cls) {
+  return '<div class="ro' + (cls ? " " + cls : "") + '"><span>' + k + '</span><b>' + v + '</b></div>';
+}
+
+function renderCombat() {
+  const left = Math.max(0, battle.row.limit - battle.elapsed);
+  ui.timer.textContent = left.toFixed(1) + "초";
+  ui.timer.classList.toggle("hot", left < 5);
+  ui.hpFill.style.width = Math.max(0, battle.hp / battle.maxHp * 100) + "%";
+  ui.hpText.textContent = abbrev(Math.ceil(Math.max(0, battle.hp)));
+  ui.mobCount.textContent = (battle.slot + 1) + " / " + battle.queue.length;
+}
+
+/* ── 루프 ── */
+let lastTime = performance.now();
+
+function frame(now) {
+  let dt = (now - lastTime) / 1000;
+  lastTime = now;
+  if (dt > 0.25) dt = 0.25;
+  const gdt = dt * speedMul;
+
+  /* 길게 누르기 — 누적 시간에서 간격을 빼는 방식. 프레임당 상한이 있다 */
+  for (let s = 0; s < 4; s++) {
+    const h = holdState[s];
+    if (!h) continue;
+    h.held += gdt;
+    let guard = 0;
+    while (h.held >= h.next && guard++ < 20) {
+      h.held -= h.next; h.next = HOLD_EVERY;
+      doEnchant(s);
+      if (!holdState[s]) break;
+    }
+  }
+
+  /* 방치 획득 */
+  if (!battle) {
+    idleAccum += gdt;
+    const row = stageRow(challengeStage(state));
+    let guard = 0;
+    while (idleAccum >= row.offDelay && guard++ < 60) {
+      idleAccum -= row.offDelay;
+      grantScrolls(state, row.offScroll * (buffScroll > 0 ? AD_SCROLL : 1));
+    }
+    if (guard > 0) { refreshScrollBound(); }
+  }
+
+  /* 버프 */
+  if (buffDown > 0) { buffDown = Math.max(0, buffDown - dt); if (buffDown === 0) render(); }
+  if (buffScroll > 0) { buffScroll = Math.max(0, buffScroll - dt); if (buffScroll === 0) render(); }
+
+  /* 전투 */
+  if (battle && !dying) {
+    const before = battle.slot;
+    const t = tickBattle(battle, state, gdt);
+    if (t.attacks > 0 && t.kills === 0) {
+      /* 연출은 실제 타격 횟수와 분리한다 — 프레임당 1회만 */
+      ui.mobWrap.classList.remove("hit", "crit", "nocrit");
+      void ui.mobWrap.offsetWidth;
+      ui.mobWrap.classList.add("hit", t.crit ? "crit" : "nocrit");
+      popDamage(t.damage, t.crit);
+      if (t.crit) critBurst();
+    }
+
+    const nextUp = battle.slot !== before && battle.state === "fighting";
+    const over = battle.state !== "fighting";
+
+    if (t.kills > 0 && (nextUp || battle.state === "cleared")) {
+      /* 죽음 연출이 끝날 때까지 전투를 멈춰 세운다. 시간 초과 실패에는 붙이지 않는다 */
+      playDeath();
+      dying = true;
+      setTimeout(function () {
+        dying = false;
+        if (!battle) return;
+        if (battle.state === "fighting") { drawMonster(); renderCombat(); }
+        else endBattle();
+      }, DEATH_MS);
+    } else if (over) {
+      endBattle();
+    } else {
+      if (nextUp) drawMonster();
+      renderCombat();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ── 시작 ── */
+state = load();
+buildPanel();
+
+/* 아이콘과 머리말은 CSV·리소스에서 채운다 — 화면에 숫자를 박지 않는다 */
+ui.icoScroll.src = ART.ui.Scroll || "";
+ui.icoFail.src   = ART.ui.Fail   || "";
+ui.icoTimer.src  = ART.ui.Timer  || "";
+ui.stripFail.textContent = DATA.base.breakFail;
+
+ui.bg.addEventListener("pointerdown", tapBackground);
+ui.challenge.addEventListener("click", startChallenge);
+ui.adDown.addEventListener("click", function () { watchAd("down"); });
+ui.adX2.addEventListener("click", function () { watchAd("x2"); });
+
+$("speed").addEventListener("change", function (e) { speedMul = +e.target.value; });
+$("reset").addEventListener("click", function () {
+  if (!confirmish()) return;
+  state = newState(); battle = null; dying = false; buffDown = buffScroll = 0; lastBg = -1;
+  document.body.classList.remove("fighting");
+  ui.log.innerHTML = ""; logCount = 0;
+  log("info", "처음부터 다시 시작");
+  save(); render();
+});
+$("give").addEventListener("click", function () {
+  grantScrolls(state, 100000);
+  log("info", "주문서 100,000장 지급 (시험용)");
+  save(); render();
+});
+$("jump").addEventListener("click", function () {
+  const v = prompt("몇 스테이지까지 깬 것으로 할까? (0 ~ " + (LAST_STAGE - 1) + ")", String(state.bestStage));
+  if (v === null) return;
+  const n = Math.max(0, Math.min(LAST_STAGE - 1, parseInt(v, 10) || 0));
+  state.bestStage = n;
+  log("info", "최고 스테이지를 " + n + " 로 맞췄다");
+  save(); render();
+});
+
+/* confirm 은 iframe 을 얼려서 못 쓴다 — 두 번 누르게 한다 */
+let resetArmed = 0;
+function confirmish() {
+  const btn = $("reset");
+  if (Date.now() - resetArmed < 3000) { btn.textContent = "처음부터"; return true; }
+  resetArmed = Date.now();
+  btn.textContent = "한 번 더";
+  setTimeout(function () { btn.textContent = "처음부터"; }, 3000);
+  return false;
+}
+
+log("info", "불러왔다  ·  최고 " + state.bestStage + "스테이지  ·  주문서 " + abbrev(state.scrolls));
+render();
+requestAnimationFrame(frame);
+
+</script>
