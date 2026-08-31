@@ -95,6 +95,15 @@ namespace Sword.Game
         /// <summary>이 스테이지에 나오는 총 몬스터 수(보스 포함).</summary>
         public int TotalMonsters => _queue.Count;
 
+        /// <summary>
+        /// 지금 나와 있는 몬스터의 스테이지 슬롯. 체력·방어 <b>배율</b>이 여기 들어 있다.
+        ///
+        /// <see cref="CurrentMaxHp"/> 는 배율을 이미 곱한 결과라 「기준값 × 배율」을 되짚을 수 없다.
+        /// 전투 로그가 그 계산 근거를 찍으려고 연 것이고, 밸런싱 시뮬레이션도 같은 것이 필요하다.
+        /// 들고 있던 값을 그대로 내줄 뿐 전투에는 아무 영향이 없다.
+        /// </summary>
+        public StageSlot CurrentSlot => _slot < _queue.Count ? _queue[_slot] : default;
+
         /// <summary>지금 도전할 스테이지로 전투를 연다.</summary>
         public static Battle Start(PlayerState player, IRandomSource random) =>
             new Battle(player, Progress.ChallengeStage(player), random);

@@ -287,7 +287,17 @@ namespace Sword.Ui
             }
 
             int slotBefore = _battle.Killed;
+
+            // 로그가 「맞기 전 체력」과 「죽은 놈의 이름」을 찍으려면 때리기 전에 집어 둬야 한다.
+            double hpBefore = _battle.CurrentHp;
+            string dying = _battle.CurrentMonster?.Name;
+
             var tick = _battle.Tick(dt);
+
+            if (tick.Attacks > 0)
+                BattleLog.Hit(tick.Attacks, tick.Damage, tick.Crit,
+                              hpBefore, tick.Kills > 0 ? 0 : _battle.CurrentHp);
+            if (tick.Kills > 0) BattleLog.Killed(_battle, dying, tick.Kills);
 
             if (tick.Attacks > 0 && tick.Kills == 0)
             {
@@ -362,6 +372,7 @@ namespace Sword.Ui
             if (!Run.CanChallenge(_state)) { Toast("마지막 스테이지까지 깼다"); return; }
 
             _battle = Run.Challenge(_state, _random);
+            BattleLog.StageStart(_battle, _state);
             _income.ResetIdle();
             _dyingLeft = 0;
             _endAfterDying = false;
@@ -377,6 +388,7 @@ namespace Sword.Ui
         void EndBattle()
         {
             var outcome = Run.Finish(_state, _battle);
+            BattleLog.Finish(_battle, outcome);   // _battle 을 비우기 전에 찍는다
             _battle = null;
             _dyingLeft = 0;
 
@@ -570,6 +582,8 @@ namespace Sword.Ui
             }
             if (monsterImage != null) monsterImage.enabled = true;
             if (monsterNameText != null) monsterNameText.text = monster.Name;
+
+            BattleLog.Appear(_battle);
 
             // 보스는 크게 — 그림에는 보스 표시가 없다. Monster_Type 만이 알려 준다.
             if (monsterPivot != null)
